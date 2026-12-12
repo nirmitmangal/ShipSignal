@@ -15,6 +15,8 @@ import { AssignedQueueRail } from './components/AssignedQueueRail';
 import { CommandPalette } from './components/CommandPalette';
 import { DependencyCanvas } from './components/DependencyCanvas';
 import { EvidenceRail } from './components/EvidenceRail';
+import { HandoffBriefView } from './components/HandoffBriefView';
+import { RovoInspectorView } from './components/RovoInspectorView';
 import { EmptyWorkItemState, LiveUnavailableState, WorkspaceSkeleton } from './components/StateViews';
 import { StatusBadge, statusCategoryToTone } from './components/StatusBadge';
 import { TopContextBar } from './components/TopContextBar';
@@ -330,22 +332,34 @@ export const App: React.FC = () => {
                   </motion.div>
                 </Tabs.Content>
 
-                <Tabs.Content value="brief" className="ss-scroll min-h-0 flex-1 overflow-y-auto p-6 outline-none">
-                  <div className="mx-auto max-w-3xl rounded-lg border bg-white p-6" style={{ borderColor: 'var(--ss-border-default)' }}>
-                    <h2 className="text-[16px] font-bold">{snapshot.brief.headline}</h2>
-                    <p className="mt-2 text-[13px]" style={{ color: 'var(--ss-ink-secondary)' }}>
-                      {snapshot.brief.recommendedNextAction.action}
-                    </p>
-                  </div>
+                <Tabs.Content value="brief" className="ss-scroll min-h-0 flex-1 overflow-y-auto outline-none">
+                  <motion.div
+                    key={`brief-${snapshot.targetKey}`}
+                    initial={{ opacity: 0.7 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.16 }}
+                  >
+                    <HandoffBriefView
+                      snapshot={snapshot}
+                      highlightedEvidenceId={highlightedEvidenceId}
+                      onSelectEvidence={handleSelectEvidence}
+                      onFocusNodeOnCanvas={(nodeId, evidenceIds) => {
+                        handleSelectCanvasNode(nodeId, evidenceIds);
+                        setActiveTab('canvas');
+                      }}
+                    />
+                  </motion.div>
                 </Tabs.Content>
 
-                <Tabs.Content value="rovo" className="ss-scroll min-h-0 flex-1 overflow-y-auto p-6 outline-none">
-                  <div className="mx-auto max-w-3xl rounded-lg border bg-white p-6" style={{ borderColor: 'var(--ss-border-default)' }}>
-                    <h2 className="text-[16px] font-bold">ShipSignal Rovo Agent &amp; MCP Modules</h2>
-                    <p className="mt-2 text-[13px]" style={{ color: 'var(--ss-ink-secondary)' }}>
-                      Configured with read-only actions: get-assigned-work-items, map-work-item-dependencies, build-handoff-brief.
-                    </p>
-                  </div>
+                <Tabs.Content value="rovo" className="ss-scroll min-h-0 flex-1 overflow-y-auto outline-none">
+                  <motion.div
+                    key={`rovo-${snapshot.targetKey}`}
+                    initial={{ opacity: 0.7 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.16 }}
+                  >
+                    <RovoInspectorView snapshot={snapshot} />
+                  </motion.div>
                 </Tabs.Content>
               </Tabs.Root>
             )}

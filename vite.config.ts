@@ -17,6 +17,15 @@ export default defineConfig({
     outDir: 'dist/ui',
     emptyOutDir: true,
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', '@tanstack/react-query'],
+          'vendor-xyflow': ['@xyflow/react'],
+          'vendor-ui': ['motion', 'lucide-react', 'cmdk', 'sonner'],
+        },
+      },
+    },
   },
   server: {
     port: 5173,
