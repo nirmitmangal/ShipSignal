@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+@import "./tokens.css";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--ss-bg-canvas);
+    color: var(--ss-ink-primary);
+    font-family: var(--ss-font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ss-accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono-tech {
+  font-family: var(--ss-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom crisp scrollbars for rails */
+.ss-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ss-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ss-scroll::-webkit-scrollbar-thumb {
+  background: #CFD5DE;
+  border-radius: 3px;
+}
+
+.ss-scroll::-webkit-scrollbar-thumb:hover {
+  background: #B3B9C4;
+}
+
+/* React Flow overrides matching Atlassian workbench aesthetic */
+.react-flow__controls {
+  box-shadow: 0 2px 6px rgba(9, 30, 66, 0.08);
+  border: 1px solid var(--ss-border-default);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background-color: var(--ss-bg-surface);
+  border-bottom: 1px solid var(--ss-border-default);
+  color: var(--ss-ink-primary);
+}
+
+.react-flow__controls-button:hover {
+  background-color: var(--ss-bg-subtle);
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
