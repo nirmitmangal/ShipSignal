@@ -105,7 +105,7 @@ export type DataMode = 'mock' | 'live' | 'replay';
 | `function` | `resolver` | Node.js `nodejs24.x` Forge resolver serving Custom UI bridge invocations |
 | `function` | `rovo-action-fn` | Node.js `nodejs24.x` Forge handler backing read-only Rovo actions |
 | `rovo:agent` | `shipsignal-agent` | Assignable / interactive Rovo teammate with evidence-strict prompt, `conversationStarters`, `actions`, and `skills` |
-| `rovo:skill` | `shipsignal-handoff-skill` | `SKILL.md` procedural workflow + tool dependencies (`app.rovo` metadata declared) |
+| `rovo:skill` | `shipsignal-handoff` | `SKILL.md` procedural workflow + tool dependencies (`dependencies.tools` as action key strings) |
 | `action` | `get-assigned-work-items` | `actionVerb: GET` — lists assigned Jira work items for user context |
 | `action` | `map-work-item-dependencies` | `actionVerb: GET` — traverses parent + `BLOCKED_BY` + dev/knowledge links |
 | `action` | `build-handoff-brief` | `actionVerb: GET` — produces evidence-cited handoff brief JSON + markdown |
@@ -174,3 +174,4 @@ All data crossing the adapter, UI, and Rovo actions conforms to strict Zod schem
 | **DEC-004** | 2026-12-13 | Pair Teamwork Graph curated queries with read-only Jira `issuelinks`/parent fallback (`read:jira-work`) | Teamwork Graph is a Preview API whose curated fields or connector scopes vary per site; a read-only Jira fallback preserves factual parent/`BLOCKED_BY` traversal without inventing data. |
 | **DEC-005** | 2026-12-13 | Keep all Rovo actions strictly `actionVerb: GET` and mirror them in `rovo:mcp` | Satisfies the "No Jira write operations" rule and mitigates external MCP admin-activation risk by making Jira + Rovo Agent self-contained. |
 | **DEC-006** | 2026-12-13 | Enforce `.min(1)` `evidenceIds` on every `BriefClaim` at the Zod schema boundary | Turns "every factual claim must be supported by an evidence reference" into a compile-time and runtime invariant rather than a UI convention. |
+| **DEC-007** | 2026-12-13 | Validate `manifest.yml` against installed `@forge/manifest` schema (`rovo:skill.dependencies.tools` as string array, `app.description` without unsupported `app.rovo`) | Verified directly against `@forge/manifest` v16 JSON schema; `scripts/validate-manifest.mjs` runs official `@forge/manifest` validation even when host Node `v24.19.0` is below `@forge/cli` `^24.22.1` engine gate. |

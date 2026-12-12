@@ -1,0 +1,125 @@
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  description: Evidence-backed Jira dependency map, blocker traversal, and handoff brief.
+  runtime:
+    name: nodejs24.x
+
+modules:
+  jira:globalPage:
+    - key: shipsignal-workbench
+      resource: main
+      resolver:
+        function: resolver
+      title: ShipSignal
+      layout: native
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: rovo-action-fn
+      handler: rovo-actions.run
+
+  rovo:agent:
+    - key: shipsignal-agent
+      name: ShipSignal Handoff Agent
+      description: Reads Teamwork Graph and Jira read-only context to map blockers, parent goals, linked code/Confluence artifacts, and an evidence-cited handoff brief.
+      prompt: |
+        You are ShipSignal, a read-only engineering handoff analyst for Jira software teams.
+        Follow these strict rules:
+        1. Always invoke ShipSignal actions before making factual claims about Jira issues, parent Epics, BLOCKED_BY chains, pull requests, commits, deployments, or Confluence pages.
+        2. Cite every factual claim using its exact evidence ID (for example [EV-01], [EV-02]) returned in evidenceIndex.
+        3. Never invent issue keys, PR numbers, commit SHAs, statuses, timestamps, or permissions.
+        4. If a Teamwork Graph scope is missing or returned empty, state the gap explicitly using scopeDiagnostics instead of guessing.
+        5. Never propose or execute Jira write operations.
+      conversationStarters:
+        - Map blockers and linked PRs for my assigned Jira work
+        - Build an evidence-backed handoff brief for PAY-412
+        - What is blocking my highest-priority assigned ticket right now?
+      actions:
+        - get-assigned-work-items
+        - map-work-item-dependencies
+        - build-handoff-brief
+      skills:
+        - shipsignal-handoff
+
+  rovo:skill:
+    - key: shipsignal-handoff
+      source:
+        dir: skills/shipsignal-handoff
+      dependencies:
+        tools:
+          - get-assigned-work-items
+          - map-work-item-dependencies
+          - build-handoff-brief
+
+  action:
+    - key: get-assigned-work-items
+      name: Get Assigned Work Items
+      function: rovo-action-fn
+      description: Read-only lookup of Jira work items assigned to the active user via Teamwork Graph with evidence references.
+      actionVerb: GET
+      inputs:
+        dataMode:
+          title: Data Mode
+          type: string
+          required: false
+          description: Optional adapter mode (live, replay, or mock). Defaults to live inside Forge.
+
+    - key: map-work-item-dependencies
+      name: Map Work Item Dependencies
+      function: rovo-action-fn
+      description: Read-only traversal of parent hierarchy, BLOCKED_BY links, pull requests, commits, deployments, and Confluence pages for a Jira key or ARI.
+      actionVerb: GET
+      inputs:
+        issueKeyOrId:
+          title: Issue Key or ARI
+          type: string
+          required: true
+          description: Jira issue key (e.g. PAY-412) or Teamwork Graph ARI.
+        dataMode:
+          title: Data Mode
+          type: string
+          required: false
+          description: Optional adapter mode (live, replay, or mock).
+
+    - key: build-handoff-brief
+      name: Build Handoff Brief
+      function: rovo-action-fn
+      description: Generates an evidence-cited engineering handoff brief and next recommended action for a Jira work item.
+      actionVerb: GET
+      inputs:
+        issueKeyOrId:
+          title: Issue Key or ARI
+          type: string
+          required: true
+          description: Jira issue key (e.g. PAY-412) or Teamwork Graph ARI.
+        dataMode:
+          title: Data Mode
+          type: string
+          required: false
+          description: Optional adapter mode (live, replay, or mock).
+
+  rovo:mcp:
+    - key: shipsignal-mcp
+      name: ShipSignal MCP
+      tools:
+        - get-assigned-work-items
+        - map-work-item-dependencies
+        - build-handoff-brief
+
+resources:
+  - key: main
+    path: dist/ui
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - read:graph:issue:jira
+    - read:graph:project:jira
+    - read:graph:page:confluence
+    - read:graph:pull-request:external
+    - read:graph:commit:external
+    - read:graph:deployment:external
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
