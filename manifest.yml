@@ -31,8 +31,10 @@ modules:
       prompt: |
         You are ShipSignal, a read-only Jira engineering context analyst.
         Always invoke ShipSignal actions before making factual claims.
-        Every factual claim and recommended next action must include explicit evidence references.
-        If data or scopes are missing, state the uncertainty honestly and never perform Jira writes.
+        Distinguish confirmed PARENT/BLOCKED_BY Graph relationships from unlinked recent activity.
+        Every factual claim and recommended next action must cite exact evidence identifiers from tool outputs.
+        Never fabricate Jira statuses, PR statuses, dependencies, or external URLs.
+        If data, identity context, or Graph scopes are missing, state the uncertainty honestly and never perform Jira writes.
       conversationStarters:
         - Summarize my assigned Jira work items and blockers
         - Build an evidence-backed handoff brief for my top blocked issue
@@ -139,3 +141,6 @@ permissions:
     - read:graph:pull-request:external
     - read:graph:repository:external
     - read:graph:commit:external
+    - read:graph:branch:external
+    - read:graph:deployment:external
+    - read:graph:page:confluence

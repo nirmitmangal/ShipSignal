@@ -59,11 +59,11 @@ resolver.define('buildHandoffBrief', async ({ payload, context }) => {
 });
 
 resolver.define('getStageStatus', ({ context }) => ({
-  stage: 0,
+  stage: 2,
   runtime: 'forge-nodejs24',
   hasCloudContext: Boolean(context.cloudId),
   hasUserContext: Boolean(context.accountId),
-  liveGraphIntegrated: false,
+  liveGraphIntegrated: true,
 }));
 
 export const handler = resolver.getDefinitions();

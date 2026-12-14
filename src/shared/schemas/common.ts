@@ -6,6 +6,9 @@ export type DataMode = z.infer<typeof DataModeSchema>;
 export const ErrorCodeSchema = z.enum([
   'FORGE_BRIDGE_UNAVAILABLE',
   'PERMISSION_DENIED',
+  'IDENTITY_ARI_UNAVAILABLE',
+  'RATE_LIMITED',
+  'GRAPHQL_VALIDATION_ERROR',
   'TEMPORARY_GRAPH_FAILURE',
   'NOT_FOUND',
   'INVALID_INPUT',
@@ -24,6 +27,7 @@ export type ApiError = z.infer<typeof ApiErrorSchema>;
 
 export const GraphQueryOutcomeSchema = z.enum([
   'success',
+  'partial',
   'empty',
   'permission_denied',
   'temporary_failure',

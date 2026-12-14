@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MotionConfig } from 'motion/react';
 import { toast } from 'sonner';
-import { WorkItemContext } from '@shared/schemas';
+import { DataMode, WorkItemContext } from '@shared/schemas';
 import { AppHeader } from '../components/AppHeader';
 import { AppShell } from '../components/AppShell';
 import { CommandPalette } from '../components/CommandPalette';
@@ -12,7 +12,8 @@ import { EvidenceRail } from '../features/evidence-rail/EvidenceRail';
 import { RelationshipCanvas } from '../features/relationship-canvas/RelationshipCanvas';
 import { WorkRail } from '../features/work-rail/WorkRail';
 import { useDataMode } from '../hooks/useDataMode';
-import { FrontendMockAdapter, MockAdapterError, MockScenarioPreset } from '../lib/api/mock-adapter';
+import { createShipSignalAdapter } from '../lib/api/bridge-adapter';
+import { MockAdapterError, MockScenarioPreset } from '../lib/api/mock-adapter';
 
 function toStructuredError(error: unknown): {
   code: string;
@@ -48,7 +49,7 @@ function isEditableElement(target: EventTarget | null): boolean {
 }
 
 export const App: React.FC = () => {
-  const { mode } = useDataMode();
+  const { mode, setMode } = useDataMode();
   const queryClient = useQueryClient();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const lastSlashShortcutAtRef = useRef<number>(0);
@@ -68,9 +69,9 @@ export const App: React.FC = () => {
   const [focusRequestCounter, setFocusRequestCounter] = useState<number>(0);
 
   const assignedQuery = useQuery({
-    queryKey: ['assigned-work', scenario, latencyMs],
+    queryKey: ['assigned-work', mode, scenario, latencyMs],
     queryFn: ({ signal }) =>
-      new FrontendMockAdapter({ scenario, latencyMs, signal }).getAssignedWorkItems(),
+      createShipSignalAdapter({ mode, scenario, latencyMs, signal }).getAssignedWorkItems(),
     retry: false,
   });
 
@@ -114,26 +115,26 @@ export const App: React.FC = () => {
   }, [filteredItems, selectedKey]);
 
   const contextQuery = useQuery({
-    queryKey: ['work-context', activeKey, scenario, latencyMs],
+    queryKey: ['work-context', activeKey, mode, scenario, latencyMs],
     enabled: Boolean(activeKey) && !assignedQuery.isError,
     queryFn: ({ signal }) =>
-      new FrontendMockAdapter({ scenario, latencyMs, signal }).getWorkItemContext(activeKey!),
+      createShipSignalAdapter({ mode, scenario, latencyMs, signal }).getWorkItemContext(activeKey!),
     retry: false,
   });
 
   const briefQuery = useQuery({
-    queryKey: ['handoff-brief', activeKey, scenario, latencyMs],
+    queryKey: ['handoff-brief', activeKey, mode, scenario, latencyMs],
     enabled: Boolean(activeKey) && !assignedQuery.isError,
     queryFn: ({ signal }) =>
-      new FrontendMockAdapter({ scenario, latencyMs, signal }).buildHandoffBrief(activeKey!),
+      createShipSignalAdapter({ mode, scenario, latencyMs, signal }).buildHandoffBrief(activeKey!),
     retry: false,
   });
 
   const recentQuery = useQuery({
-    queryKey: ['recent-context', scenario, latencyMs],
-    enabled: scenario === 'default' && !assignedQuery.isError,
+    queryKey: ['recent-context', mode, scenario, latencyMs],
+    enabled: (mode !== 'mock' || scenario === 'default') && !assignedQuery.isError,
     queryFn: ({ signal }) =>
-      new FrontendMockAdapter({ scenario, latencyMs, signal }).getRecentWorkContext(),
+      createShipSignalAdapter({ mode, scenario, latencyMs, signal }).getRecentWorkContext(),
     retry: false,
   });
 
@@ -208,6 +209,22 @@ export const App: React.FC = () => {
     setHighlightedEvidenceId(null);
     toast.info(`Mock scenario switched to "${next.replace('_', ' ')}".`);
   }, []);
+
+  const handleModeChange = useCallback(
+    (nextMode: DataMode) => {
+      setMode(nextMode);
+      setHighlightedEvidenceId(null);
+      if (nextMode === 'mock') {
+        setSelectedKey('PAY-42');
+      } else if (nextMode === 'replay') {
+        setSelectedKey('CORE-901');
+      } else {
+        setSelectedKey('');
+      }
+      toast.info(`Data adapter mode set to "${nextMode.toUpperCase()}".`);
+    },
+    [setMode],
+  );
 
   const handleRetry = useCallback(() => {
     void assignedQuery.refetch();
@@ -319,6 +336,7 @@ export const App: React.FC = () => {
         header={
           <AppHeader
             mode={mode}
+            onModeChange={handleModeChange}
             selectedKey={activeKey}
             scenario={scenario}
             latencyMs={latencyMs}
@@ -363,7 +381,14 @@ export const App: React.FC = () => {
             focusRequestCounter={focusRequestCounter}
             onRetry={handleRetry}
             onResetScenario={
-              scenario !== 'default' ? () => handleScenarioChange('default') : undefined
+              mode !== 'mock'
+                ? () => handleModeChange('mock')
+                : scenario !== 'default'
+                  ? () => handleScenarioChange('default')
+                  : undefined
+            }
+            resetLabel={
+              mode !== 'mock' ? 'Switch to Mock Data' : 'Return to Standard Mock Fixtures'
             }
             onHighlightEvidence={handleHighlightEvidence}
           />

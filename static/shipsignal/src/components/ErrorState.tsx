@@ -7,6 +7,7 @@ interface ErrorStateProps {
   retryable?: boolean;
   onRetry?: () => void;
   onResetPreset?: () => void;
+  resetLabel?: string;
 }
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
@@ -15,6 +16,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   retryable = true,
   onRetry,
   onResetPreset,
+  resetLabel = 'Return to Mock Data',
 }) => (
   <div role="alert" aria-live="polite" className="flex h-full items-center justify-center p-6">
     <div className="max-w-md rounded-lg border border-[#F5C4C0] bg-white p-5">
@@ -39,7 +41,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
         )}
         {onResetPreset && (
           <button type="button" onClick={onResetPreset} className="ss-btn-secondary">
-            Return to Standard Mock Fixtures
+            {resetLabel}
           </button>
         )}
       </div>

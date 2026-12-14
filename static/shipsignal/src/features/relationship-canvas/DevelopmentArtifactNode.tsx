@@ -87,7 +87,11 @@ export const DevelopmentArtifactNode: React.FC<NodeProps<DevelopmentArtifactFlow
         </div>
 
         <div className="mt-2 border-t border-[#DFE1E6] pt-1.5 text-[10px] font-medium text-[#626F86]">
-          Simulated record · no external link target
+          {artifact.source.sourceType === 'recorded_replay'
+            ? 'Replayed artifact capture'
+            : artifact.synthetic === true || artifact.source.sourceType === 'synthetic_mock'
+              ? 'Simulated record · no external link target'
+              : 'Live Teamwork Graph artifact'}
         </div>
       </div>
     </div>

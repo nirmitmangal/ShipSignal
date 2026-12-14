@@ -130,7 +130,11 @@ export const WorkItemNode: React.FC<NodeProps<WorkItemFlowNode>> = ({ data }) =>
             <span>{item.assignee?.displayName ?? 'Unassigned'}</span>
           </span>
           <span className="font-mono-tech text-[10px] uppercase text-[#626F86]">
-            {item.synthetic !== false ? 'Simulated' : 'Jira'}
+            {item.source.sourceType === 'recorded_replay'
+              ? 'Replayed'
+              : item.synthetic === true || item.source.sourceType === 'synthetic_mock'
+                ? 'Simulated'
+                : 'Live Jira'}
           </span>
         </div>
       </div>

@@ -75,7 +75,7 @@ export function compileHandoffBrief(input: CompileBriefInput): HandoffBrief {
 
   const blockerTraceFailed = traces.some(
     (t) =>
-      t.queryName === 'jiraWorkItemBlockedBy' &&
+      (t.queryName === 'jiraWorkItemBlockedBy' || t.queryName === 'jiraWorkItemHierarchy') &&
       (t.outcome === 'permission_denied' ||
         t.outcome === 'temporary_failure' ||
         t.outcome === 'not_implemented'),
@@ -124,6 +124,8 @@ export function compileHandoffBrief(input: CompileBriefInput): HandoffBrief {
   const prs = artifacts.filter((a) => a.type === 'pull_request');
   const commits = artifacts.filter((a) => a.type === 'commit');
   const deployments = artifacts.filter((a) => a.type === 'deployment');
+  const branches = artifacts.filter((a) => a.type === 'branch');
+  const repositories = artifacts.filter((a) => a.type === 'repository');
 
   for (const pr of prs) {
     findings.push({
@@ -140,6 +142,29 @@ export function compileHandoffBrief(input: CompileBriefInput): HandoffBrief {
       category: 'artifact',
       statement: `Deployment "${dep.title}" reports state "${dep.state ?? 'RECORDED'}".`,
       evidence: [dep.source],
+    });
+  }
+
+  if (branches.length > 0) {
+    findings.push({
+      id: `finding-branches-${workItem.key ?? 'target'}`,
+      category: 'artifact',
+      statement: `${branches.length} linked branch${branches.length === 1 ? '' : 'es'} discovered (${branches[0].title}).`,
+      evidence: branches.map((b) => b.source),
+    });
+  }
+
+  if (
+    repositories.length > 0 &&
+    prs.length === 0 &&
+    commits.length === 0 &&
+    branches.length === 0
+  ) {
+    findings.push({
+      id: `finding-repos-${workItem.key ?? 'target'}`,
+      category: 'artifact',
+      statement: `${repositories.length} linked repositor${repositories.length === 1 ? 'y' : 'ies'} discovered (${repositories[0].title}).`,
+      evidence: repositories.map((r) => r.source),
     });
   }
 
@@ -277,9 +302,18 @@ function deriveRecommendedAction(params: {
     };
   }
 
+  if ((workItem.status ?? '').toLowerCase().includes('done')) {
+    return {
+      action: `No dependency action required; ${workItem.key ?? 'work item'} is already Done.`,
+      rationale: `${workItem.key ?? 'Work item'} is marked Done with zero active BLOCKED_BY relationships.`,
+      evidence: [workItem.source],
+    };
+  }
+
   return {
-    action: `Confirm implementation scope and link a pull request for ${workItem.key ?? 'work item'}`,
-    rationale: 'No pull requests are currently linked to this work item.',
+    action: 'Not enough linked context to recommend a specific dependency action.',
+    rationale:
+      'No active BLOCKED_BY links or linked pull requests were returned for this work item.',
     evidence: [workItem.source],
   };
 }

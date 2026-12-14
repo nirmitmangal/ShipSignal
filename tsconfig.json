@@ -27,6 +27,7 @@
     "src",
     "static/shipsignal/src",
     "scripts",
+    "tests",
     "vite.config.ts"
   ]
 }

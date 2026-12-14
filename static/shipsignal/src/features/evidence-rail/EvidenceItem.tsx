@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, FileText, GitFork, GitPullRequest, Layers } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronRight,
+  ExternalLink,
+  FileText,
+  GitFork,
+  GitPullRequest,
+  Layers,
+} from 'lucide-react';
 import { EvidenceReference } from '@shared/schemas';
 import { formatIsoShort } from '../../lib/format/date';
 
@@ -30,7 +38,9 @@ export const EvidenceItem: React.FC<EvidenceItemProps> = ({
   defaultExpanded = false,
 }) => {
   const [expanded, setExpanded] = useState(defaultExpanded);
-  const isSynthetic = evidence.synthetic !== false || evidence.sourceType === 'synthetic_mock';
+  const isSynthetic = evidence.synthetic === true || evidence.sourceType === 'synthetic_mock';
+  const isReplay = evidence.sourceType === 'recorded_replay';
+  const allowExternalUrl = !isSynthetic && !isReplay && Boolean(evidence.sourceUrl);
 
   return (
     <div
@@ -97,14 +107,33 @@ export const EvidenceItem: React.FC<EvidenceItemProps> = ({
           )}
           <div className="flex items-center justify-between gap-2 border-t border-[#DFE1E6] pt-1.5">
             <span className="text-[#626F86]">Record Origin</span>
-            {isSynthetic ? (
+            {isReplay ? (
+              <span className="rounded-[4px] border border-[#CCE0FF] bg-[#E9F2FF] px-1.5 py-0.25 text-[10px] font-semibold text-[#0055CC]">
+                Replayed capture
+              </span>
+            ) : isSynthetic ? (
               <span className="rounded-[4px] border border-[#F5CD47] bg-[#FFF7D6] px-1.5 py-0.25 text-[10px] font-semibold text-[#9E3E00]">
                 Simulated record
               </span>
             ) : (
-              <span className="text-[10px] font-semibold text-[#166B48]">Verified record</span>
+              <span className="rounded-[4px] border border-[#BAF3DB] bg-[#DCFFF1] px-1.5 py-0.25 text-[10px] font-semibold text-[#166B48]">
+                Live record
+              </span>
             )}
           </div>
+          {allowExternalUrl && evidence.sourceUrl && (
+            <div className="flex justify-end pt-1">
+              <a
+                href={evidence.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0055CC] hover:underline"
+              >
+                <span>Open source record</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+          )}
         </div>
       )}
     </div>

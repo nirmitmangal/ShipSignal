@@ -26,6 +26,7 @@ interface RelationshipCanvasProps {
   focusRequestCounter: number;
   onRetry: () => void;
   onResetScenario?: () => void;
+  resetLabel?: string;
   onHighlightEvidence?: (sourceId: string) => void;
 }
 
@@ -58,6 +59,7 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
   focusRequestCounter,
   onRetry,
   onResetScenario,
+  resetLabel,
   onHighlightEvidence,
 }) => {
   const { fitView, setCenter } = useReactFlow();
@@ -348,6 +350,7 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
         retryable={error.retryable}
         onRetry={onRetry}
         onResetPreset={onResetScenario}
+        resetLabel={resetLabel}
       />
     );
   }
@@ -440,8 +443,22 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
                 {inspected.title}
               </span>
               <span className="text-[11px] text-[#626F86]">· {inspected.subtitle}</span>
-              <span className="rounded-[4px] border border-[#F5CD47] bg-[#FFF7D6] px-1.5 py-0.25 text-[10px] font-semibold text-[#9E3E00]">
-                Simulated record
+              <span
+                className={`rounded-[4px] border px-1.5 py-0.25 text-[10px] font-semibold ${
+                  inspected.evidence.sourceType === 'recorded_replay'
+                    ? 'border-[#CCE0FF] bg-[#E9F2FF] text-[#0055CC]'
+                    : inspected.evidence.synthetic === true ||
+                        inspected.evidence.sourceType === 'synthetic_mock'
+                      ? 'border-[#F5CD47] bg-[#FFF7D6] text-[#9E3E00]'
+                      : 'border-[#BAF3DB] bg-[#DCFFF1] text-[#166B48]'
+                }`}
+              >
+                {inspected.evidence.sourceType === 'recorded_replay'
+                  ? 'Replayed capture'
+                  : inspected.evidence.synthetic === true ||
+                      inspected.evidence.sourceType === 'synthetic_mock'
+                    ? 'Simulated record'
+                    : 'Live record'}
               </span>
             </div>
             <p className="mt-0.5 truncate text-[12px] text-[#172B4D]">{inspected.detail}</p>
@@ -449,7 +466,14 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
 
           <div className="flex shrink-0 items-center gap-2">
             <span className="font-mono-tech text-[10px] text-[#626F86]">
-              Evidence: {inspected.evidence.sourceId}
+              Evidence: {inspected.evidence.sourceId} (
+              {inspected.evidence.sourceType === 'recorded_replay'
+                ? 'Replayed'
+                : inspected.evidence.synthetic === true ||
+                    inspected.evidence.sourceType === 'synthetic_mock'
+                  ? 'Simulated'
+                  : 'Live'}
+              )
             </span>
             <button
               type="button"

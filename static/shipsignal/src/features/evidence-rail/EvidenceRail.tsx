@@ -90,7 +90,7 @@ export const EvidenceRail: React.FC<EvidenceRailProps> = ({
         <h2 className="text-[11px] font-bold tracking-[0.06em] uppercase text-[#44546F]">
           EVIDENCE &amp; NEXT ACTION
         </h2>
-        <SourceModeBadge mode={mode} synthetic />
+        <SourceModeBadge mode={mode} synthetic={mode !== 'live'} />
       </div>
 
       <div className="ss-scroll min-h-0 flex-1 overflow-y-auto p-3.5">
@@ -142,9 +142,30 @@ export const EvidenceRail: React.FC<EvidenceRailProps> = ({
 
       <div className="border-t border-[#DFE1E6] bg-[#F7F8F9] px-3.5 py-2 text-[11px] text-[#44546F]">
         <div className="flex items-center gap-1.5">
-          <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#9E3E00]" aria-hidden="true" />
+          <ShieldAlert
+            className={`h-3.5 w-3.5 shrink-0 ${
+              mode === 'live'
+                ? 'text-[#166B48]'
+                : mode === 'replay'
+                  ? 'text-[#0055CC]'
+                  : 'text-[#9E3E00]'
+            }`}
+            aria-hidden="true"
+          />
           <span>
-            Source: <strong>Synthetic mock data</strong> (Stage 1; live Graph disabled).
+            {mode === 'live' ? (
+              <>
+                Source: <strong>LIVE DATA</strong> (Atlassian Forge Teamwork Graph &amp; Jira).
+              </>
+            ) : mode === 'replay' ? (
+              <>
+                Source: <strong>REPLAYED DATA</strong> (Sanitized Teamwork Graph capture).
+              </>
+            ) : (
+              <>
+                Source: <strong>SYNTHETIC DATA</strong> (Local mock fixtures).
+              </>
+            )}
           </span>
         </div>
       </div>

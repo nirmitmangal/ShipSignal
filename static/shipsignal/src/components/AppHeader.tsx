@@ -8,6 +8,7 @@ import { WorkspaceNavigation } from './WorkspaceNavigation';
 
 interface AppHeaderProps {
   mode: DataMode;
+  onModeChange: (mode: DataMode) => void;
   selectedKey?: string;
   scenario: MockScenarioPreset;
   latencyMs: number;
@@ -20,6 +21,12 @@ interface AppHeaderProps {
   isEvidenceDrawerOpen: boolean;
   onToggleEvidenceDrawer: () => void;
 }
+
+const DATA_MODE_OPTIONS: Array<{ value: DataMode; label: string }> = [
+  { value: 'mock', label: 'Mock' },
+  { value: 'replay', label: 'Replay' },
+  { value: 'live', label: 'Live' },
+];
 
 const SCENARIO_OPTIONS: Array<{ value: MockScenarioPreset; label: string; detail: string }> = [
   { value: 'default', label: 'Payments Platform (Default)', detail: '8 synthetic Jira issues' },
@@ -38,6 +45,7 @@ const SCENARIO_OPTIONS: Array<{ value: MockScenarioPreset; label: string; detail
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
   mode,
+  onModeChange,
   selectedKey,
   scenario,
   latencyMs,
@@ -96,7 +104,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         </kbd>
       </button>
 
-      <SourceModeBadge mode={mode} synthetic />
+      <SourceModeBadge mode={mode} synthetic={mode !== 'live'} />
 
       <button
         type="button"
@@ -124,60 +132,96 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <Popover.Content
             align="end"
             sideOffset={8}
-            className="z-50 w-76 rounded-[8px] border border-[#DFE1E6] bg-white p-3 shadow-lg"
+            className="z-50 w-80 rounded-[8px] border border-[#DFE1E6] bg-white p-3 shadow-lg"
           >
-            <div className="mb-2 border-b border-[#DFE1E6] pb-2">
-              <p className="text-[12px] font-bold tracking-wider uppercase text-[#172B4D]">
-                Mock Fixture Scenario
+            <div className="mb-3 border-b border-[#DFE1E6] pb-2.5">
+              <p className="text-[11px] font-bold tracking-wider uppercase text-[#172B4D]">
+                Data Adapter Mode
               </p>
-              <p className="mt-0.5 text-[11px] text-[#626F86]">
-                Inspect synthetic workspace states locally without Atlassian auth.
-              </p>
-            </div>
-
-            <div className="space-y-1.5">
-              {SCENARIO_OPTIONS.map((opt) => {
-                const active = scenario === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => onScenarioChange(opt.value)}
-                    className={`w-full rounded-[6px] border px-2.5 py-2 text-left transition-colors ${
-                      active
-                        ? 'border-[#0C66E4] bg-[#E9F2FF] text-[#172B4D]'
-                        : 'border-[#DFE1E6] bg-white text-[#44546F] hover:bg-[#F7F8F9]'
-                    }`}
-                  >
-                    <div className="text-[12px] font-semibold text-[#172B4D]">{opt.label}</div>
-                    <div className="text-[11px] text-[#626F86]">{opt.detail}</div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-3 border-t border-[#DFE1E6] pt-2.5">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-[#44546F]">
-                <span>Simulated Adapter Latency</span>
-                <span className="font-mono-tech text-[#172B4D]">{latencyMs}ms</span>
-              </div>
               <div className="mt-1.5 flex gap-1.5">
-                {[0, 160, 450].map((ms) => (
-                  <button
-                    key={ms}
-                    type="button"
-                    onClick={() => onLatencyChange(ms)}
-                    className={`font-mono-tech flex-1 rounded-[4px] border px-2 py-1 text-[11px] font-medium ${
-                      latencyMs === ms
-                        ? 'border-[#0C66E4] bg-[#E9F2FF] text-[#0055CC]'
-                        : 'border-[#DFE1E6] bg-[#F7F8F9] text-[#44546F]'
-                    }`}
-                  >
-                    {ms === 0 ? 'Instant' : `${ms}ms`}
-                  </button>
-                ))}
+                {DATA_MODE_OPTIONS.map((opt) => {
+                  const active = mode === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => onModeChange(opt.value)}
+                      className={`flex-1 rounded-[4px] border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                        active
+                          ? 'border-[#0C66E4] bg-[#E9F2FF] text-[#0055CC]'
+                          : 'border-[#DFE1E6] bg-[#F7F8F9] text-[#44546F] hover:text-[#172B4D]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
               </div>
+              <p className="mt-1 text-[10px] text-[#626F86]">
+                {mode === 'mock'
+                  ? 'Synthetic payments fixtures (default).'
+                  : mode === 'replay'
+                    ? 'Sanitized Teamwork Graph replay capture.'
+                    : 'Live Jira + Teamwork Graph via Forge bridge.'}
+              </p>
             </div>
+
+            {mode === 'mock' && (
+              <>
+                <div className="mb-2 border-b border-[#DFE1E6] pb-2">
+                  <p className="text-[12px] font-bold tracking-wider uppercase text-[#172B4D]">
+                    Mock Fixture Scenario
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#626F86]">
+                    Inspect synthetic workspace states locally without Atlassian auth.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  {SCENARIO_OPTIONS.map((opt) => {
+                    const active = scenario === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => onScenarioChange(opt.value)}
+                        className={`w-full rounded-[6px] border px-2.5 py-2 text-left transition-colors ${
+                          active
+                            ? 'border-[#0C66E4] bg-[#E9F2FF] text-[#172B4D]'
+                            : 'border-[#DFE1E6] bg-white text-[#44546F] hover:bg-[#F7F8F9]'
+                        }`}
+                      >
+                        <div className="text-[12px] font-semibold text-[#172B4D]">{opt.label}</div>
+                        <div className="text-[11px] text-[#626F86]">{opt.detail}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-3 border-t border-[#DFE1E6] pt-2.5">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#44546F]">
+                    <span>Simulated Adapter Latency</span>
+                    <span className="font-mono-tech text-[#172B4D]">{latencyMs}ms</span>
+                  </div>
+                  <div className="mt-1.5 flex gap-1.5">
+                    {[0, 160, 450].map((ms) => (
+                      <button
+                        key={ms}
+                        type="button"
+                        onClick={() => onLatencyChange(ms)}
+                        className={`font-mono-tech flex-1 rounded-[4px] border px-2 py-1 text-[11px] font-medium ${
+                          latencyMs === ms
+                            ? 'border-[#0C66E4] bg-[#E9F2FF] text-[#0055CC]'
+                            : 'border-[#DFE1E6] bg-[#F7F8F9] text-[#44546F]'
+                        }`}
+                      >
+                        {ms === 0 ? 'Instant' : `${ms}ms`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
