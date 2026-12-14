@@ -1,0 +1,13 @@
+{
+  "mode": "mock",
+  "items": [],
+  "traces": [
+    {
+      "queryName": "atlassianUserAssignedJiraWorkItems",
+      "mode": "mock",
+      "durationMs": 5,
+      "resultCount": 0,
+      "outcome": "empty"
+    }
+  ]
+}

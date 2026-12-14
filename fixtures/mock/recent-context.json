@@ -1,0 +1,44 @@
+{
+  "mode": "mock",
+  "items": [
+    {
+      "objectId": "ari:cloud:confluence:synthetic-pay:page/9012",
+      "title": "RFC-19: Payment Gateway Circuit Breaker Thresholds",
+      "objectType": "ConfluencePage",
+      "activityAt": "2026-12-12T15:10:00Z",
+      "note": "Recently viewed Confluence page — NOT linked by a Teamwork Graph edge to any assigned issue.",
+      "synthetic": true,
+      "evidence": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "CONF-9012",
+        "displayTitle": "Recent Confluence Context: RFC-19 Payment Gateway Circuit Breaker Thresholds (Unlinked)",
+        "capturedAt": "2026-12-12T15:10:00Z",
+        "synthetic": true
+      }
+    },
+    {
+      "objectId": "ari:cloud:confluence:synthetic-pay:page/9045",
+      "title": "Runbook: Settlement Batch Timeout Escalation",
+      "objectType": "ConfluencePage",
+      "activityAt": "2026-12-11T19:00:00Z",
+      "note": "Recently viewed Confluence page — kept separate from issue-linked dependencies.",
+      "synthetic": true,
+      "evidence": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "CONF-9045",
+        "displayTitle": "Recent Confluence Context: Runbook Settlement Batch Timeout Escalation (Unlinked)",
+        "capturedAt": "2026-12-11T19:00:00Z",
+        "synthetic": true
+      }
+    }
+  ],
+  "traces": [
+    {
+      "queryName": "atlassianUserRecentlyViewed",
+      "mode": "mock",
+      "durationMs": 9,
+      "resultCount": 2,
+      "outcome": "success"
+    }
+  ]
+}

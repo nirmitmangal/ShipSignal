@@ -1,0 +1,34 @@
+{
+  "mode": "replay",
+  "items": [
+    {
+      "id": "ari:cloud:jira:00000000-0000-0000-0000-000000000001:issue/20901",
+      "key": "CORE-901",
+      "summary": "Eliminate race condition in distributed lock renewal during worker drain",
+      "status": "In Progress",
+      "priority": "Highest",
+      "assignee": {
+        "displayName": "Alex Rivera (Sanitized Replay)"
+      },
+      "updatedAt": "2026-12-12T18:52:00Z",
+      "synthetic": true,
+      "source": {
+        "sourceType": "recorded_replay",
+        "sourceId": "CORE-901",
+        "displayTitle": "Sanitized Recorded Replay Stub CORE-901",
+        "sourceUrl": "https://example.atlassian.net/browse/CORE-901",
+        "capturedAt": "2026-12-12T18:52:00Z",
+        "synthetic": true
+      }
+    }
+  ],
+  "traces": [
+    {
+      "queryName": "atlassianUserAssignedJiraWorkItems",
+      "mode": "replay",
+      "durationMs": 1,
+      "resultCount": 1,
+      "outcome": "success"
+    }
+  ]
+}

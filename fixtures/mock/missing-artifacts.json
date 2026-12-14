@@ -1,0 +1,89 @@
+{
+  "synthetic": true,
+  "workItem": {
+    "id": "ari:cloud:jira:synthetic-pay:issue/10063",
+    "key": "PAY-63",
+    "summary": "Update payment error documentation",
+    "status": "Done",
+    "priority": "Low",
+    "assignee": {
+      "accountId": "synthetic-riley-chen",
+      "displayName": "Riley Chen"
+    },
+    "updatedAt": "2026-12-11T15:05:00Z",
+    "synthetic": true,
+    "source": {
+      "sourceType": "synthetic_mock",
+      "sourceId": "PAY-63",
+      "displayTitle": "PAY-63: Update payment error documentation",
+      "relationshipType": "ASSIGNED_WORK",
+      "capturedAt": "2026-12-11T15:05:00Z",
+      "synthetic": true
+    }
+  },
+  "relatedItems": [
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10010",
+      "key": "PAY-10",
+      "summary": "Checkout Resilience & Idempotent Payments Q4",
+      "status": "In Progress",
+      "priority": "High",
+      "assignee": {
+        "accountId": "synthetic-jordan-lee",
+        "displayName": "Jordan Lee"
+      },
+      "updatedAt": "2026-12-11T10:00:00Z",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-10",
+        "displayTitle": "Parent Epic PAY-10",
+        "relationshipType": "PARENT",
+        "capturedAt": "2026-12-11T10:00:00Z",
+        "synthetic": true
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "fromId": "ari:cloud:jira:synthetic-pay:issue/10010",
+      "toId": "ari:cloud:jira:synthetic-pay:issue/10063",
+      "kind": "PARENT",
+      "evidence": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "edge-parent-10-63",
+        "displayTitle": "PARENT relationship: PAY-10 contains PAY-63",
+        "relationshipType": "PARENT",
+        "capturedAt": "2026-12-11T10:00:00Z",
+        "synthetic": true
+      }
+    }
+  ],
+  "artifacts": [],
+  "traces": [
+    {
+      "queryName": "jiraWorkItem",
+      "mode": "mock",
+      "durationMs": 7,
+      "resultCount": 1,
+      "outcome": "success"
+    },
+    {
+      "queryName": "jiraWorkItemBlockedBy",
+      "mode": "mock",
+      "durationMs": 5,
+      "resultCount": 0,
+      "outcome": "empty"
+    },
+    {
+      "queryName": "jiraWorkItemLinkedExternalPullRequests",
+      "mode": "mock",
+      "durationMs": 5,
+      "resultCount": 0,
+      "outcome": "empty"
+    }
+  ],
+  "uncertaintyNotes": [
+    "No linked development artifacts available for PAY-63."
+  ]
+}

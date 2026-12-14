@@ -1,36 +1,15 @@
 # ShipSignal Agent Operating Instructions (Authoritative — Stage 0)
 
-## 1. Authority Hierarchy
-
-From Stage 1 onward, **`ARCHITECTURE.md`**, **`DESIGN.md`**, and **`AGENTS.md`** are authoritative. Never contradict them. If an essential change is unavoidable, record the rationale in `ARCHITECTURE.md` under **Decision Log** and document any deviation in the stage report.
-
-## 2. Core Product Rules
-
-1. **Evidence or Silence:** Every factual assertion, blocker claim, artifact link, and recommended next action must trace to an `EvidenceRef` (`[EV-xx]`) in `evidenceIndex`. Never fabricate Jira keys, PR numbers, commit SHAs, Confluence pages, timestamps, or permissions.
-2. **Read-Only Operations Only:** Never add Jira mutation endpoints, write scopes (`write:jira-work`, etc.), or mutating Rovo `actionVerb` values (`CREATE`, `UPDATE`, `DELETE`, `TRIGGER`). All actions use `actionVerb: GET`.
-3. **No External Backends or Secrets:** Never add external databases, hosted APIs, third-party LLM SDKs, or user-supplied API token prompts.
-4. **Honest Access Boundaries:**
-   - Teamwork Graph is a Preview API; always handle partial or empty scope responses gracefully and display scope diagnostics honestly.
-   - Never assume external MCP client access is enabled by an admin; keep the primary workflow 100% functional inside Jira (`jira:globalPage`) and Rovo (`rovo:agent` + `rovo:skill`).
-
-## 3. Data Modes & Fixture Hygiene
-
-- Supported modes: `mock | live | replay` (runtime-switchable, initialized from `VITE_DATA_MODE`, defaulting to `mock`).
-- Never commit `.env`, personal emails, real Atlassian cloud IDs/site URLs, OAuth tokens, or unredacted Teamwork Graph captures.
-- Replay fixtures in `src/data/replay/` must be sanitized (`example.atlassian.net`, synthetic account IDs, redacted excerpts).
-
-## 4. Forge & Dependency Discipline
-
-- Never invent Forge manifest properties, module keys, Teamwork Graph curated queries, or scope names. Verify against official Atlassian documentation and `forge lint`.
-- Pin all npm dependencies in `package-lock.json` and log every newly added package in the stage report.
-- Note for Windows PowerShell in this environment: use `npm.cmd` / `npx.cmd` when PowerShell script execution policy blocks `npm.ps1`.
-
-## 5. Quality & Verification Gates
-
-Every stage must verify before completion:
-- `npm.cmd run typecheck` passes with zero errors.
-- `npm.cmd run build` passes cleanly (once Vite/Forge build is configured in Stage 1+).
-- `npm.cmd run dev` boots cleanly in `mock` mode without Atlassian auth.
-- `forge lint` / manifest validation passes where supported by `@forge/cli`.
-- Browser verification (Stage 3+ / Stage 5) at `1440x900` and `1920x1080` with zero console errors.
-- Commit each stage with a descriptive commit message and emit the full 4-part End-of-Stage output (`ACCEPTANCE CHECKLIST`, `DEFINITION OF DONE`, `STAGE REPORT`, `HUMAN GATE CHECK`).
+- **Product Objective:** Turn assigned Jira work into an evidence-backed map of `PARENT` and `BLOCKED_BY` relationships, linked development artifacts, and a grounded next action.
+- **Stack:** Atlassian Forge (`jira:globalPage`, `rovo:agent`, `rovo:skill`, `action`, `rovo:mcp`), React + TypeScript + Vite (`static/shipsignal/`), Node.js `nodejs24.x` backend (`src/backend/`), Zod shared schemas (`src/shared/`), TanStack Query, `@xyflow/react`, Tailwind CSS, Radix UI primitives, Motion, Lucide, cmdk, sonner.
+- **Architecture Authority:** `ARCHITECTURE.md` is authoritative from Stage 0 onward. Log any unavoidable deviation in its Decision Log.
+- **Design Authority:** `DESIGN.md` is authoritative. Never introduce banned gradients, neon glows, emoji icons, or generic SaaS templates.
+- **Evidence-First Requirement:** Every factual finding and recommended next action must include explicit `EvidenceReference` entries. State uncertainty explicitly when context or scopes are missing.
+- **Data Mode Requirements:** Support `mock | live | replay` via `ShipSignalAdapter`, initialized from `VITE_DATA_MODE` (default `mock`) and switchable at runtime.
+- **Forge Authentication Rules:** Atlassian-managed `asUser()` / `@forge/bridge` only. Never prompt for personal API tokens.
+- **No External LLM / No External DB:** Zero external AI SDKs, zero external databases, zero separate hosted servers.
+- **No Write Permissions:** Strictly read-only scopes and `actionVerb: GET`. Zero Jira mutations.
+- **Privacy Constraints:** Never commit `.env`, personal emails, real tenant URLs, or unredacted Graph captures. Synthetic fixtures must be marked `synthetic: true`.
+- **Allowed Edit Scope Discipline:** Respect the active stage scope in `ARCHITECTURE.md` §18. Do not advance past Stage 0 until Stage 0 gates pass and the Stage 0 Report is emitted.
+- **Quality Gates:** `npm run typecheck`, `npm run build`, `npm run format:check`, `npm run seed`, `npm run validate:fixtures`, `npm run manifest:validate` / `forge:lint`, and `npm run dev` verification.
+- **Git Requirements:** Commit each stage cleanly (`feat(stage-0): establish ShipSignal Forge architecture` for Stage 0) with zero untracked secrets.

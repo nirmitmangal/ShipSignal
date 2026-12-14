@@ -5,7 +5,7 @@ node_modules/
 
 # Build outputs
 dist/
-build/
+static/shipsignal/dist/
 .vite/
 *.tsbuildinfo
 
@@ -21,9 +21,8 @@ build/
 forge-debug.log
 tunnel.log
 
-# Unredacted graph captures or local scratch
-src/data/raw-captures/
-*.raw.json
+# Unredacted customer graph captures
+fixtures/recorded/*.raw.json
 *.unredacted.json
 
 # OS & Editor

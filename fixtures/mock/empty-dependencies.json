@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "workItem": {
+    "id": "ari:cloud:jira:synthetic-pay:issue/10051",
+    "key": "PAY-51",
+    "summary": "Add idempotency key validation",
+    "status": "To Do",
+    "priority": "Medium",
+    "assignee": {
+      "accountId": "synthetic-riley-chen",
+      "displayName": "Riley Chen"
+    },
+    "updatedAt": "2026-12-12T16:40:00Z",
+    "synthetic": true,
+    "source": {
+      "sourceType": "synthetic_mock",
+      "sourceId": "PAY-51",
+      "displayTitle": "PAY-51: Add idempotency key validation",
+      "relationshipType": "ASSIGNED_WORK",
+      "capturedAt": "2026-12-12T16:40:00Z",
+      "synthetic": true
+    }
+  },
+  "relatedItems": [],
+  "relationships": [],
+  "artifacts": [],
+  "traces": [
+    {
+      "queryName": "jiraWorkItem",
+      "mode": "mock",
+      "durationMs": 8,
+      "resultCount": 1,
+      "outcome": "success"
+    },
+    {
+      "queryName": "jiraWorkItemBlockedBy",
+      "mode": "mock",
+      "durationMs": 7,
+      "resultCount": 0,
+      "outcome": "empty"
+    },
+    {
+      "queryName": "jiraWorkItemLinkedExternalPullRequests",
+      "mode": "mock",
+      "durationMs": 6,
+      "resultCount": 0,
+      "outcome": "empty"
+    }
+  ],
+  "uncertaintyNotes": [
+    "No PARENT or BLOCKED_BY relationships returned for PAY-51.",
+    "No linked development artifacts returned for PAY-51."
+  ]
+}

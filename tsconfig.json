@@ -15,12 +15,18 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
+    "types": ["node", "vite/client"],
     "baseUrl": ".",
     "paths": {
       "@shared/*": ["src/shared/*"],
-      "@data/*": ["src/data/*"],
-      "@ui/*": ["src/ui/*"]
+      "@backend/*": ["src/backend/*"],
+      "@fixtures/*": ["fixtures/*"]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": [
+    "src",
+    "static/shipsignal/src",
+    "scripts",
+    "vite.config.ts"
+  ]
 }

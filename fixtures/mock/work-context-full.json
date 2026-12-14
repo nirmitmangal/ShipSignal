@@ -1,0 +1,141 @@
+{
+  "synthetic": true,
+  "workItem": {
+    "id": "ari:cloud:jira:synthetic-pay:issue/10042",
+    "key": "PAY-42",
+    "summary": "Implement checkout retry handling",
+    "status": "In Progress",
+    "priority": "High",
+    "assignee": {
+      "accountId": "synthetic-riley-chen",
+      "displayName": "Riley Chen"
+    },
+    "updatedAt": "2026-12-12T18:20:00Z",
+    "synthetic": true,
+    "source": {
+      "sourceType": "synthetic_mock",
+      "sourceId": "PAY-42",
+      "displayTitle": "PAY-42: Implement checkout retry handling (Synthetic example only)",
+      "relationshipType": "ASSIGNED_WORK",
+      "capturedAt": "2026-12-12T18:20:00Z",
+      "synthetic": true
+    }
+  },
+  "relatedItems": [
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10010",
+      "key": "PAY-10",
+      "summary": "Checkout Resilience & Idempotent Payments Q4",
+      "status": "In Progress",
+      "priority": "High",
+      "assignee": {
+        "accountId": "synthetic-jordan-lee",
+        "displayName": "Jordan Lee"
+      },
+      "updatedAt": "2026-12-11T10:00:00Z",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-10",
+        "displayTitle": "Parent Epic PAY-10: Checkout Resilience & Idempotent Payments Q4",
+        "relationshipType": "PARENT",
+        "capturedAt": "2026-12-11T10:00:00Z",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10031",
+      "key": "PAY-31",
+      "summary": "Finalize payment API error contract",
+      "status": "In Review",
+      "priority": "High",
+      "assignee": {
+        "accountId": "synthetic-jordan-lee",
+        "displayName": "Jordan Lee"
+      },
+      "updatedAt": "2026-12-12T17:45:00Z",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-31",
+        "displayTitle": "Blocking Issue PAY-31: Finalize payment API error contract",
+        "relationshipType": "BLOCKED_BY",
+        "capturedAt": "2026-12-12T17:45:00Z",
+        "synthetic": true
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "fromId": "ari:cloud:jira:synthetic-pay:issue/10010",
+      "toId": "ari:cloud:jira:synthetic-pay:issue/10042",
+      "kind": "PARENT",
+      "evidence": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "edge-parent-10-42",
+        "displayTitle": "PARENT relationship: PAY-10 contains PAY-42",
+        "relationshipType": "PARENT",
+        "capturedAt": "2026-12-11T10:00:00Z",
+        "synthetic": true
+      }
+    },
+    {
+      "fromId": "ari:cloud:jira:synthetic-pay:issue/10042",
+      "toId": "ari:cloud:jira:synthetic-pay:issue/10031",
+      "kind": "BLOCKED_BY",
+      "evidence": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "edge-blocked-42-31",
+        "displayTitle": "BLOCKED_BY relationship: PAY-42 is blocked by PAY-31 (API error contract)",
+        "relationshipType": "BLOCKED_BY",
+        "capturedAt": "2026-12-12T17:45:00Z",
+        "synthetic": true
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "ari:cloud:graph:synthetic-pay:pull-request/184",
+      "type": "pull_request",
+      "title": "Normalize payment retry response",
+      "repository": {
+        "name": "payments-api",
+        "provider": "github"
+      },
+      "state": "Open",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PR-184",
+        "displayTitle": "Pull Request PR-184: Normalize payment retry response (payments-api)",
+        "relationshipType": "LINKED_DEVELOPMENT_ARTIFACT",
+        "capturedAt": "2026-12-12T18:10:00Z",
+        "synthetic": true
+      }
+    }
+  ],
+  "traces": [
+    {
+      "queryName": "jiraWorkItem",
+      "mode": "mock",
+      "durationMs": 9,
+      "resultCount": 1,
+      "outcome": "success"
+    },
+    {
+      "queryName": "jiraWorkItemBlockedBy",
+      "mode": "mock",
+      "durationMs": 11,
+      "resultCount": 1,
+      "outcome": "success"
+    },
+    {
+      "queryName": "jiraWorkItemLinkedExternalPullRequests",
+      "mode": "mock",
+      "durationMs": 12,
+      "resultCount": 1,
+      "outcome": "success"
+    }
+  ],
+  "uncertaintyNotes": []
+}

@@ -1,0 +1,20 @@
+{
+  "mode": "mock",
+  "items": [],
+  "traces": [
+    {
+      "queryName": "atlassianUserAssignedJiraWorkItems",
+      "mode": "mock",
+      "durationMs": 5,
+      "resultCount": 0,
+      "outcome": "permission_denied",
+      "errorCode": "PERMISSION_DENIED"
+    }
+  ],
+  "error": {
+    "code": "PERMISSION_DENIED",
+    "message": "Synthetic permission-denied stub: Teamwork Graph scope read:graph:issue:jira not granted.",
+    "retryable": false,
+    "requestId": "synthetic-perm-denied-01"
+  }
+}

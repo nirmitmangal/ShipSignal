@@ -1,0 +1,178 @@
+{
+  "mode": "mock",
+  "items": [
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10042",
+      "key": "PAY-42",
+      "summary": "Implement checkout retry handling",
+      "status": "In Progress",
+      "priority": "High",
+      "assignee": {
+        "accountId": "synthetic-riley-chen",
+        "displayName": "Riley Chen"
+      },
+      "updatedAt": "2026-12-12T18:20:00Z",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-42",
+        "displayTitle": "Synthetic Jira Issue PAY-42",
+        "relationshipType": "ASSIGNED_WORK",
+        "capturedAt": "2026-12-12T18:20:00Z",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10051",
+      "key": "PAY-51",
+      "summary": "Add idempotency key validation",
+      "status": "To Do",
+      "priority": "Medium",
+      "assignee": {
+        "accountId": "synthetic-riley-chen",
+        "displayName": "Riley Chen"
+      },
+      "updatedAt": "2026-12-12T16:40:00Z",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-51",
+        "displayTitle": "Synthetic Jira Issue PAY-51",
+        "relationshipType": "ASSIGNED_WORK",
+        "capturedAt": "2026-12-12T16:40:00Z",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10058",
+      "key": "PAY-58",
+      "summary": "Add checkout timeout telemetry",
+      "status": "In Progress",
+      "priority": "Medium",
+      "assignee": {
+        "accountId": "synthetic-riley-chen",
+        "displayName": "Riley Chen"
+      },
+      "updatedAt": "2026-12-12T17:10:00Z",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-58",
+        "displayTitle": "Synthetic Jira Issue PAY-58",
+        "relationshipType": "ASSIGNED_WORK",
+        "capturedAt": "2026-12-12T17:10:00Z",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10063",
+      "key": "PAY-63",
+      "summary": "Update payment error documentation",
+      "status": "Done",
+      "priority": "Low",
+      "assignee": {
+        "accountId": "synthetic-riley-chen",
+        "displayName": "Riley Chen"
+      },
+      "updatedAt": "2026-12-11T15:05:00Z",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-63",
+        "displayTitle": "Synthetic Jira Issue PAY-63",
+        "relationshipType": "ASSIGNED_WORK",
+        "capturedAt": "2026-12-11T15:05:00Z",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10067",
+      "key": "PAY-67",
+      "summary": "Enforce webhook signature window tolerance in settlement worker",
+      "status": "In Review",
+      "priority": "High",
+      "assignee": {
+        "accountId": "synthetic-riley-chen",
+        "displayName": "Riley Chen"
+      },
+      "updatedAt": "2026-12-12T14:30:00Z",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-67",
+        "displayTitle": "Synthetic Jira Issue PAY-67",
+        "relationshipType": "ASSIGNED_WORK",
+        "capturedAt": "2026-12-12T14:30:00Z",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10071",
+      "key": "PAY-71",
+      "summary": "Backfill reconciliation cursor metadata for legacy ledger rows",
+      "status": null,
+      "priority": null,
+      "assignee": null,
+      "updatedAt": null,
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-71",
+        "displayTitle": "Synthetic Jira Issue PAY-71 (missing optional metadata)",
+        "relationshipType": "ASSIGNED_WORK",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10074",
+      "key": "PAY-74",
+      "summary": "Emit structured decline-code histogram metrics in gateway client",
+      "status": "In Review",
+      "priority": "Medium",
+      "assignee": {
+        "accountId": "synthetic-riley-chen",
+        "displayName": "Riley Chen"
+      },
+      "updatedAt": "2026-12-12T12:00:00Z",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-74",
+        "displayTitle": "Synthetic Jira Issue PAY-74",
+        "relationshipType": "ASSIGNED_WORK",
+        "capturedAt": "2026-12-12T12:00:00Z",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10079",
+      "key": "PAY-79",
+      "summary": "Verify sandbox settlement batch cutoff schedule",
+      "status": "To Do",
+      "priority": "Low",
+      "assignee": {
+        "accountId": "synthetic-riley-chen",
+        "displayName": "Riley Chen"
+      },
+      "updatedAt": "2026-12-10T09:15:00Z",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-79",
+        "displayTitle": "Synthetic Jira Issue PAY-79",
+        "relationshipType": "ASSIGNED_WORK",
+        "capturedAt": "2026-12-10T09:15:00Z",
+        "synthetic": true
+      }
+    }
+  ],
+  "traces": [
+    {
+      "queryName": "atlassianUserAssignedJiraWorkItems",
+      "mode": "mock",
+      "durationMs": 14,
+      "resultCount": 8,
+      "outcome": "success"
+    }
+  ]
+}

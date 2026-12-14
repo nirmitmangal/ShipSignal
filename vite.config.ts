@@ -4,17 +4,19 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  root: path.resolve(__dirname, 'static/shipsignal'),
   base: './',
+  envDir: __dirname,
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       '@shared': path.resolve(__dirname, 'src/shared'),
-      '@data': path.resolve(__dirname, 'src/data'),
-      '@ui': path.resolve(__dirname, 'src/ui'),
+      '@backend': path.resolve(__dirname, 'src/backend'),
+      '@fixtures': path.resolve(__dirname, 'fixtures'),
     },
   },
   build: {
-    outDir: 'dist/ui',
+    outDir: path.resolve(__dirname, 'static/shipsignal/dist'),
     emptyOutDir: true,
     sourcemap: false,
     rollupOptions: {

@@ -1,0 +1,380 @@
+{
+  "synthetic": true,
+  "contextsByKey": {
+    "PAY-58": {
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10058",
+        "key": "PAY-58",
+        "summary": "Add checkout timeout telemetry",
+        "status": "In Progress",
+        "priority": "Medium",
+        "assignee": {
+          "accountId": "synthetic-riley-chen",
+          "displayName": "Riley Chen"
+        },
+        "updatedAt": "2026-12-12T17:10:00Z",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-58",
+          "displayTitle": "PAY-58: Add checkout timeout telemetry",
+          "relationshipType": "ASSIGNED_WORK",
+          "capturedAt": "2026-12-12T17:10:00Z",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10010",
+          "key": "PAY-10",
+          "summary": "Checkout Resilience & Idempotent Payments Q4",
+          "status": "In Progress",
+          "priority": "High",
+          "assignee": { "displayName": "Jordan Lee" },
+          "updatedAt": "2026-12-11T10:00:00Z",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-10",
+            "displayTitle": "Parent Epic PAY-10",
+            "relationshipType": "PARENT",
+            "synthetic": true
+          }
+        },
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10031",
+          "key": "PAY-31",
+          "summary": "Finalize payment API error contract",
+          "status": "In Review",
+          "priority": "High",
+          "assignee": { "displayName": "Jordan Lee" },
+          "updatedAt": "2026-12-12T17:45:00Z",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-31",
+            "displayTitle": "Blocker PAY-31: Finalize payment API error contract",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        },
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10049",
+          "key": "PAY-49",
+          "summary": "Register checkout.timeout OpenTelemetry span attributes",
+          "status": "Blocked",
+          "priority": "High",
+          "assignee": { "displayName": "Sora Takahashi" },
+          "updatedAt": "2026-12-12T15:30:00Z",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-49",
+            "displayTitle": "Blocker PAY-49: Register checkout.timeout span attributes",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10010",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10058",
+          "kind": "PARENT",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "edge-parent-10-58",
+            "displayTitle": "PARENT relationship: PAY-10 contains PAY-58",
+            "relationshipType": "PARENT",
+            "synthetic": true
+          }
+        },
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10058",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10031",
+          "kind": "BLOCKED_BY",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "edge-blocked-58-31",
+            "displayTitle": "BLOCKED_BY relationship: PAY-58 blocked by PAY-31",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        },
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10058",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10049",
+          "kind": "BLOCKED_BY",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "edge-blocked-58-49",
+            "displayTitle": "BLOCKED_BY relationship: PAY-58 blocked by PAY-49",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "ari:cloud:graph:synthetic-pay:pull-request/191",
+          "type": "pull_request",
+          "title": "Emit checkout_timeout_ms histogram",
+          "repository": { "name": "payments-api", "provider": "github" },
+          "state": "Open",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PR-191",
+            "displayTitle": "Pull Request PR-191 (payments-api)",
+            "capturedAt": "2026-12-12T17:05:00Z",
+            "synthetic": true
+          }
+        },
+        {
+          "id": "ari:cloud:graph:synthetic-pay:commit/c91d4a0",
+          "type": "commit",
+          "title": "feat(telemetry): instrument timeout boundary",
+          "repository": { "name": "payments-api", "provider": "github" },
+          "state": "Committed",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "commit-c91d4a0",
+            "displayTitle": "Commit c91d4a0 (payments-api)",
+            "capturedAt": "2026-12-12T16:50:00Z",
+            "synthetic": true
+          }
+        },
+        {
+          "id": "ari:cloud:graph:synthetic-pay:deployment/stg-58",
+          "type": "deployment",
+          "title": "payments-api staging #412",
+          "repository": { "name": "payments-api", "provider": "github" },
+          "state": "Succeeded",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "deploy-stg-58",
+            "displayTitle": "Staging Deployment #412",
+            "capturedAt": "2026-12-12T17:08:00Z",
+            "synthetic": true
+          }
+        }
+      ],
+      "traces": [
+        { "queryName": "jiraWorkItem", "mode": "mock", "durationMs": 8, "resultCount": 1, "outcome": "success" },
+        { "queryName": "jiraWorkItemBlockedBy", "mode": "mock", "durationMs": 10, "resultCount": 2, "outcome": "success" },
+        { "queryName": "jiraWorkItemLinkedExternalPullRequests", "mode": "mock", "durationMs": 9, "resultCount": 3, "outcome": "success" }
+      ],
+      "uncertaintyNotes": []
+    },
+    "PAY-67": {
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10067",
+        "key": "PAY-67",
+        "summary": "Enforce webhook signature window tolerance in settlement worker",
+        "status": "In Review",
+        "priority": "High",
+        "assignee": {
+          "accountId": "synthetic-riley-chen",
+          "displayName": "Riley Chen"
+        },
+        "updatedAt": "2026-12-12T14:30:00Z",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-67",
+          "displayTitle": "PAY-67: Enforce webhook signature window tolerance",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10010",
+          "key": "PAY-10",
+          "summary": "Checkout Resilience & Idempotent Payments Q4",
+          "status": "In Progress",
+          "priority": "High",
+          "assignee": { "displayName": "Jordan Lee" },
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-10",
+            "displayTitle": "Parent Epic PAY-10",
+            "relationshipType": "PARENT",
+            "synthetic": true
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10010",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10067",
+          "kind": "PARENT",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "edge-parent-10-67",
+            "displayTitle": "PARENT relationship: PAY-10 contains PAY-67",
+            "relationshipType": "PARENT",
+            "synthetic": true
+          }
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "ari:cloud:graph:synthetic-pay:pull-request/196",
+          "type": "pull_request",
+          "title": "Enforce 300s HMAC timestamp drift check",
+          "repository": { "name": "settlement-worker", "provider": "github" },
+          "state": "Approved",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PR-196",
+            "displayTitle": "Pull Request PR-196 (settlement-worker)",
+            "capturedAt": "2026-12-12T14:20:00Z",
+            "synthetic": true
+          }
+        }
+      ],
+      "traces": [
+        { "queryName": "jiraWorkItem", "mode": "mock", "durationMs": 8, "resultCount": 1, "outcome": "success" },
+        { "queryName": "jiraWorkItemBlockedBy", "mode": "mock", "durationMs": 7, "resultCount": 0, "outcome": "empty" },
+        { "queryName": "jiraWorkItemLinkedExternalPullRequests", "mode": "mock", "durationMs": 8, "resultCount": 1, "outcome": "success" }
+      ],
+      "uncertaintyNotes": []
+    },
+    "PAY-71": {
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10071",
+        "key": "PAY-71",
+        "summary": "Backfill reconciliation cursor metadata for legacy ledger rows",
+        "status": null,
+        "priority": null,
+        "assignee": null,
+        "updatedAt": null,
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-71",
+          "displayTitle": "PAY-71 (missing optional metadata)",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [],
+      "relationships": [],
+      "artifacts": [],
+      "traces": [
+        { "queryName": "jiraWorkItem", "mode": "mock", "durationMs": 7, "resultCount": 1, "outcome": "success" },
+        { "queryName": "jiraWorkItemBlockedBy", "mode": "mock", "durationMs": 6, "resultCount": 0, "outcome": "empty" },
+        { "queryName": "jiraWorkItemLinkedExternalPullRequests", "mode": "mock", "durationMs": 6, "resultCount": 0, "outcome": "empty" }
+      ],
+      "uncertaintyNotes": [
+        "Status, priority, assignee, and updatedAt metadata are unavailable for PAY-71.",
+        "No linked dependencies or development artifacts returned."
+      ]
+    },
+    "PAY-74": {
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10074",
+        "key": "PAY-74",
+        "summary": "Emit structured decline-code histogram metrics in gateway client",
+        "status": "In Review",
+        "priority": "Medium",
+        "assignee": {
+          "accountId": "synthetic-riley-chen",
+          "displayName": "Riley Chen"
+        },
+        "updatedAt": "2026-12-12T12:00:00Z",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-74",
+          "displayTitle": "PAY-74: Emit structured decline-code metrics",
+          "capturedAt": "2026-12-12T12:00:00Z",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [],
+      "relationships": [],
+      "artifacts": [
+        {
+          "id": "ari:cloud:graph:synthetic-pay:pull-request/203",
+          "type": "pull_request",
+          "title": "Add decline_reason label cardinality guard",
+          "repository": { "name": "gateway-sdk", "provider": "github" },
+          "state": "Open",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PR-203",
+            "displayTitle": "Pull Request PR-203 (gateway-sdk)",
+            "capturedAt": "2026-12-12T11:50:00Z",
+            "synthetic": true
+          }
+        },
+        {
+          "id": "ari:cloud:graph:synthetic-pay:commit/7b8e31f",
+          "type": "commit",
+          "title": "test(metrics): assert bounded decline tags",
+          "repository": { "name": "gateway-sdk", "provider": "github" },
+          "state": "Committed",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "commit-7b8e31f",
+            "displayTitle": "Commit 7b8e31f (gateway-sdk)",
+            "capturedAt": "2026-12-12T11:40:00Z",
+            "synthetic": true
+          }
+        }
+      ],
+      "traces": [
+        { "queryName": "jiraWorkItem", "mode": "mock", "durationMs": 7, "resultCount": 1, "outcome": "success" },
+        { "queryName": "jiraWorkItemBlockedBy", "mode": "mock", "durationMs": 5, "resultCount": 0, "outcome": "empty" },
+        { "queryName": "jiraWorkItemLinkedExternalPullRequests", "mode": "mock", "durationMs": 8, "resultCount": 2, "outcome": "success" }
+      ],
+      "uncertaintyNotes": [
+        "No PARENT relationship returned for PAY-74."
+      ]
+    },
+    "PAY-79": {
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10079",
+        "key": "PAY-79",
+        "summary": "Verify sandbox settlement batch cutoff schedule",
+        "status": "To Do",
+        "priority": "Low",
+        "assignee": {
+          "accountId": "synthetic-riley-chen",
+          "displayName": "Riley Chen"
+        },
+        "updatedAt": "2026-12-10T09:15:00Z",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-79",
+          "displayTitle": "PAY-79: Verify sandbox settlement batch cutoff",
+          "capturedAt": "2026-12-10T09:15:00Z",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [],
+      "relationships": [],
+      "artifacts": [],
+      "traces": [
+        { "queryName": "jiraWorkItem", "mode": "mock", "durationMs": 6, "resultCount": 1, "outcome": "success" },
+        { "queryName": "jiraWorkItemBlockedBy", "mode": "mock", "durationMs": 5, "resultCount": 0, "outcome": "empty" },
+        { "queryName": "jiraWorkItemLinkedExternalPullRequests", "mode": "mock", "durationMs": 5, "resultCount": 0, "outcome": "empty" }
+      ],
+      "uncertaintyNotes": [
+        "No linked dependencies or development artifacts available for PAY-79."
+      ]
+    }
+  }
+}

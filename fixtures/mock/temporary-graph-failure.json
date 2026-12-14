@@ -1,0 +1,20 @@
+{
+  "mode": "mock",
+  "items": [],
+  "traces": [
+    {
+      "queryName": "jiraWorkItemBlockedBy",
+      "mode": "mock",
+      "durationMs": 420,
+      "resultCount": 0,
+      "outcome": "temporary_failure",
+      "errorCode": "TEMPORARY_GRAPH_FAILURE"
+    }
+  ],
+  "error": {
+    "code": "TEMPORARY_GRAPH_FAILURE",
+    "message": "Synthetic temporary Graph failure stub: upstream Teamwork Graph preview endpoint timed out.",
+    "retryable": true,
+    "requestId": "synthetic-temp-fail-01"
+  }
+}

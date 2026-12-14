@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+@import '@xyflow/react/dist/style.css';
+@import './tokens.css';
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--ss-bg-canvas);
+    color: var(--ss-ink-primary);
+    font-family: var(--ss-font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ss-accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono-tech {
+  font-family: var(--ss-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-panel {
+  background-color: var(--ss-bg-surface);
+  border: 1px solid var(--ss-border-default);
+}
+
+.ss-rail-header {
+  border-bottom: 1px solid var(--ss-border-default);
+  background-color: var(--ss-bg-subtle);
+  padding: 12px;
+}
+
+.ss-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  background-color: var(--ss-accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background-color 180ms var(--ss-ease);
+}
+
+.ss-btn-primary:hover {
+  background-color: var(--ss-accent-hover);
+}
+
+.ss-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--ss-border-default);
+  background-color: var(--ss-bg-surface);
+  color: var(--ss-ink-primary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition:
+    background-color 180ms var(--ss-ease),
+    border-color 180ms var(--ss-ease);
+}
+
+.ss-btn-secondary:hover {
+  background-color: var(--ss-bg-canvas);
+  border-color: var(--ss-border-strong);
+}
+
+.ss-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ss-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ss-scroll::-webkit-scrollbar-thumb {
+  background: #cfd5de;
+  border-radius: 3px;
+}
+
+.react-flow {
+  color-scheme: light;
+  --xy-background-color: #f7f8f9;
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
