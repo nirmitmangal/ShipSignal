@@ -1,0 +1,723 @@
+{
+  "synthetic": true,
+  "description": "Stage 3A synthetic engineering risk scenarios (strictly synthetic Payments Platform dataset).",
+  "contextsByKey": {
+    "PAY-31": {
+      "scenario": "central_blocker_fanout",
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10031",
+        "key": "PAY-31",
+        "summary": "Finalize payment API error contract",
+        "status": "In Review",
+        "priority": "High",
+        "assignee": {
+          "accountId": "synthetic-jordan-lee",
+          "displayName": "Jordan Lee"
+        },
+        "updatedAt": "2026-12-12T17:55:00Z",
+        "dueDate": "2026-12-16",
+        "projectKey": "PAY",
+        "projectName": "Payments Platform",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-31",
+          "displayTitle": "Synthetic Jira Issue PAY-31",
+          "relationshipType": "ASSIGNED_WORK",
+          "capturedAt": "2026-12-12T17:55:00Z",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10010",
+          "key": "PAY-10",
+          "summary": "Checkout Reliability Epic (v2.4)",
+          "status": "In Progress",
+          "priority": "High",
+          "assignee": null,
+          "dueDate": null,
+          "projectKey": "PAY",
+          "projectName": "Payments Platform",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-10",
+            "displayTitle": "Parent · PAY-10",
+            "relationshipType": "PARENT",
+            "synthetic": true
+          }
+        },
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10042",
+          "key": "PAY-42",
+          "summary": "Implement checkout retry handling",
+          "status": "In Progress",
+          "priority": "High",
+          "assignee": {
+            "accountId": "synthetic-riley-chen",
+            "displayName": "Riley Chen"
+          },
+          "dueDate": "2026-12-18",
+          "projectKey": "PAY",
+          "projectName": "Payments Platform",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-42",
+            "displayTitle": "Downstream · PAY-42",
+            "relationshipType": "BLOCKS",
+            "synthetic": true
+          }
+        },
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10058",
+          "key": "PAY-58",
+          "summary": "Add checkout timeout telemetry",
+          "status": "In Progress",
+          "priority": "Medium",
+          "assignee": {
+            "accountId": "synthetic-riley-chen",
+            "displayName": "Riley Chen"
+          },
+          "dueDate": "2026-12-19",
+          "projectKey": "PAY",
+          "projectName": "Payments Platform",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-58",
+            "displayTitle": "Downstream · PAY-58",
+            "relationshipType": "BLOCKS",
+            "synthetic": true
+          }
+        },
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10085",
+          "key": "PAY-85",
+          "summary": "Validate webhook signature retry backoff",
+          "status": "To Do",
+          "priority": "High",
+          "assignee": {
+            "accountId": "synthetic-sam-patel",
+            "displayName": "Sam Patel"
+          },
+          "dueDate": "2026-12-20",
+          "projectKey": "PAY",
+          "projectName": "Payments Platform",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-85",
+            "displayTitle": "Downstream · PAY-85",
+            "relationshipType": "BLOCKS",
+            "synthetic": true
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10010",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10031",
+          "kind": "PARENT",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "rel-parent-10010-10031",
+            "displayTitle": "PARENT PAY-10 -> PAY-31",
+            "relationshipType": "PARENT",
+            "synthetic": true
+          }
+        },
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10031",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10042",
+          "kind": "BLOCKS",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "rel-blocks-10031-10042",
+            "displayTitle": "BLOCKS PAY-31 -> PAY-42",
+            "relationshipType": "BLOCKS",
+            "synthetic": true
+          }
+        },
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10031",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10058",
+          "kind": "BLOCKS",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "rel-blocks-10031-10058",
+            "displayTitle": "BLOCKS PAY-31 -> PAY-58",
+            "relationshipType": "BLOCKS",
+            "synthetic": true
+          }
+        },
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10031",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10085",
+          "kind": "BLOCKS",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "rel-blocks-10031-10085",
+            "displayTitle": "BLOCKS PAY-31 -> PAY-85",
+            "relationshipType": "BLOCKS",
+            "synthetic": true
+          }
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "PR-181",
+          "type": "pull_request",
+          "title": "Define v2 error envelope schema for retryable gateway codes",
+          "repository": {
+            "name": "payments-contracts",
+            "provider": "Synthetic Git"
+          },
+          "state": "In Review",
+          "updatedAt": "2026-12-09T14:00:00Z",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PR-181",
+            "displayTitle": "Synthetic Pull Request PR-181",
+            "relationshipType": "LINKED_DEVELOPMENT_ARTIFACT",
+            "capturedAt": "2026-12-12T17:55:00Z",
+            "synthetic": true
+          }
+        }
+      ],
+      "traces": [
+        {
+          "queryName": "jiraWorkItemDownstreamHierarchy",
+          "mode": "mock",
+          "durationMs": 4,
+          "resultCount": 4,
+          "outcome": "success"
+        }
+      ],
+      "uncertaintyNotes": []
+    },
+    "PAY-86": {
+      "scenario": "shared_downstream_blockers",
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10086",
+        "key": "PAY-86",
+        "summary": "Migrate merchant payout ledger queries",
+        "status": "Blocked",
+        "priority": "High",
+        "assignee": {
+          "accountId": "synthetic-riley-chen",
+          "displayName": "Riley Chen"
+        },
+        "updatedAt": "2026-12-12T15:30:00Z",
+        "dueDate": "2026-12-20",
+        "projectKey": "PAY",
+        "projectName": "Payments Platform",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-86",
+          "displayTitle": "Synthetic Jira Issue PAY-86",
+          "relationshipType": "ASSIGNED_WORK",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10031",
+          "key": "PAY-31",
+          "summary": "Finalize payment API error contract",
+          "status": "In Review",
+          "priority": "High",
+          "assignee": {
+            "accountId": "synthetic-jordan-lee",
+            "displayName": "Jordan Lee"
+          },
+          "dueDate": "2026-12-16",
+          "projectKey": "PAY",
+          "projectName": "Payments Platform",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-31",
+            "displayTitle": "Blocker · PAY-31",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        },
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10070",
+          "key": "PAY-70",
+          "summary": "Approve ledger partition schema freeze window",
+          "status": "To Do",
+          "priority": "High",
+          "assignee": {
+            "accountId": "synthetic-devon-brooks",
+            "displayName": "Devon Brooks"
+          },
+          "dueDate": null,
+          "projectKey": "PAY",
+          "projectName": "Payments Platform",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-70",
+            "displayTitle": "Blocker · PAY-70",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10086",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10031",
+          "kind": "BLOCKED_BY",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "rel-blocked-10086-10031",
+            "displayTitle": "BLOCKED_BY PAY-86 -> PAY-31",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        },
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10086",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10070",
+          "kind": "BLOCKED_BY",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "rel-blocked-10086-10070",
+            "displayTitle": "BLOCKED_BY PAY-86 -> PAY-70",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        }
+      ],
+      "artifacts": [],
+      "traces": [
+        {
+          "queryName": "jiraWorkItemHierarchy",
+          "mode": "mock",
+          "durationMs": 3,
+          "resultCount": 2,
+          "outcome": "success"
+        }
+      ],
+      "uncertaintyNotes": []
+    },
+    "PAY-88": {
+      "scenario": "unassigned_blocker",
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10088",
+        "key": "PAY-88",
+        "summary": "Cutover checkout webhook consumer v2",
+        "status": "In Progress",
+        "priority": "High",
+        "assignee": {
+          "accountId": "synthetic-riley-chen",
+          "displayName": "Riley Chen"
+        },
+        "updatedAt": "2026-12-12T16:10:00Z",
+        "dueDate": "2026-12-21",
+        "projectKey": "PAY",
+        "projectName": "Payments Platform",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-88",
+          "displayTitle": "Synthetic Jira Issue PAY-88",
+          "relationshipType": "ASSIGNED_WORK",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10092",
+          "key": "PAY-92",
+          "summary": "Rotate sandbox webhook signing key",
+          "status": "To Do",
+          "priority": "High",
+          "assignee": null,
+          "updatedAt": "2026-12-10T09:15:00Z",
+          "dueDate": null,
+          "projectKey": "PAY",
+          "projectName": "Payments Platform",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-92",
+            "displayTitle": "Blocker · PAY-92",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10088",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10092",
+          "kind": "BLOCKED_BY",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "rel-blocked-10088-10092",
+            "displayTitle": "BLOCKED_BY PAY-88 -> PAY-92",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        }
+      ],
+      "artifacts": [],
+      "traces": [
+        {
+          "queryName": "jiraWorkItemHierarchy",
+          "mode": "mock",
+          "durationMs": 3,
+          "resultCount": 1,
+          "outcome": "success"
+        }
+      ],
+      "uncertaintyNotes": [
+        "Blocking issue PAY-92 currently has no assignee; due date is unset."
+      ]
+    },
+    "PAY-89": {
+      "scenario": "pr_waiting_for_review",
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10089",
+        "key": "PAY-89",
+        "summary": "Verify retry jitter bounds under gateway 503 burst",
+        "status": "In Review",
+        "priority": "Medium",
+        "assignee": {
+          "accountId": "synthetic-riley-chen",
+          "displayName": "Riley Chen"
+        },
+        "updatedAt": "2026-12-09T14:20:00Z",
+        "dueDate": "2026-12-17",
+        "projectKey": "PAY",
+        "projectName": "Payments Platform",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-89",
+          "displayTitle": "Synthetic Jira Issue PAY-89",
+          "relationshipType": "ASSIGNED_WORK",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [],
+      "relationships": [],
+      "artifacts": [
+        {
+          "id": "PR-199",
+          "type": "pull_request",
+          "title": "Enforce bounded exponential backoff on transient 503 responses",
+          "repository": {
+            "name": "payments-api",
+            "provider": "Synthetic Git"
+          },
+          "state": "Waiting for Review",
+          "updatedAt": "2026-12-09T14:00:00Z",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PR-199",
+            "displayTitle": "Synthetic Pull Request PR-199",
+            "relationshipType": "LINKED_DEVELOPMENT_ARTIFACT",
+            "capturedAt": "2026-12-09T14:00:00Z",
+            "synthetic": true
+          }
+        }
+      ],
+      "traces": [
+        {
+          "queryName": "jiraWorkItemDevelopmentArtifacts",
+          "mode": "mock",
+          "durationMs": 3,
+          "resultCount": 1,
+          "outcome": "success"
+        }
+      ],
+      "uncertaintyNotes": []
+    },
+    "PAY-87": {
+      "scenario": "empty_dependency_context",
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10087",
+        "key": "PAY-87",
+        "summary": "Document idempotency header TTL defaults",
+        "status": "To Do",
+        "priority": "Medium",
+        "assignee": {
+          "accountId": "synthetic-riley-chen",
+          "displayName": "Riley Chen"
+        },
+        "updatedAt": "2026-12-12T16:40:00Z",
+        "dueDate": null,
+        "projectKey": "PAY",
+        "projectName": "Payments Platform",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-87",
+          "displayTitle": "Synthetic Jira Issue PAY-87",
+          "relationshipType": "ASSIGNED_WORK",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [],
+      "relationships": [],
+      "artifacts": [],
+      "traces": [
+        {
+          "queryName": "jiraWorkItemHierarchy",
+          "mode": "mock",
+          "durationMs": 2,
+          "resultCount": 0,
+          "outcome": "empty"
+        },
+        {
+          "queryName": "jiraWorkItemDownstreamHierarchy",
+          "mode": "mock",
+          "durationMs": 2,
+          "resultCount": 0,
+          "outcome": "empty"
+        }
+      ],
+      "uncertaintyNotes": [
+        "No linked PARENT, CHILD, BLOCKED_BY, or BLOCKS relationships found."
+      ]
+    },
+    "PAY-90": {
+      "scenario": "cyclic_relationship_graph",
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10090",
+        "key": "PAY-90",
+        "summary": "Align token vault lease TTL with checkout gateway timeout",
+        "status": "Blocked",
+        "priority": "High",
+        "assignee": {
+          "accountId": "synthetic-riley-chen",
+          "displayName": "Riley Chen"
+        },
+        "updatedAt": "2026-12-12T12:00:00Z",
+        "dueDate": null,
+        "projectKey": "PAY",
+        "projectName": "Payments Platform",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-90",
+          "displayTitle": "Synthetic Jira Issue PAY-90",
+          "relationshipType": "ASSIGNED_WORK",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10091",
+          "key": "PAY-91",
+          "summary": "Publish token vault lease refresh contract",
+          "status": "Blocked",
+          "priority": "High",
+          "assignee": {
+            "accountId": "synthetic-jordan-lee",
+            "displayName": "Jordan Lee"
+          },
+          "dueDate": null,
+          "projectKey": "PAY",
+          "projectName": "Payments Platform",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-91",
+            "displayTitle": "Cycle Peer · PAY-91",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10090",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10091",
+          "kind": "BLOCKED_BY",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "rel-cycle-10090-blockedby-10091",
+            "displayTitle": "BLOCKED_BY PAY-90 -> PAY-91",
+            "relationshipType": "BLOCKED_BY",
+            "synthetic": true
+          }
+        },
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10090",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10091",
+          "kind": "BLOCKS",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "rel-cycle-10090-blocks-10091",
+            "displayTitle": "BLOCKS PAY-90 -> PAY-91",
+            "relationshipType": "BLOCKS",
+            "synthetic": true
+          }
+        }
+      ],
+      "artifacts": [],
+      "traces": [
+        {
+          "queryName": "jiraWorkItemHierarchy",
+          "mode": "mock",
+          "durationMs": 3,
+          "resultCount": 1,
+          "outcome": "success"
+        },
+        {
+          "queryName": "jiraWorkItemDownstreamHierarchy",
+          "mode": "mock",
+          "durationMs": 3,
+          "resultCount": 1,
+          "outcome": "success"
+        }
+      ],
+      "uncertaintyNotes": [
+        "Circular dependency detected between PAY-90 and PAY-91; traversal must break cycles without infinite recursion."
+      ]
+    },
+    "PAY-93": {
+      "scenario": "incomplete_pagination",
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10093",
+        "key": "PAY-93",
+        "summary": "Roll out strict TLS cipher suite across payment gateways",
+        "status": "In Progress",
+        "priority": "Highest",
+        "assignee": {
+          "accountId": "synthetic-riley-chen",
+          "displayName": "Riley Chen"
+        },
+        "updatedAt": "2026-12-12T11:30:00Z",
+        "dueDate": "2026-12-20",
+        "projectKey": "PAY",
+        "projectName": "Payments Platform",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-93",
+          "displayTitle": "Synthetic Jira Issue PAY-93",
+          "relationshipType": "ASSIGNED_WORK",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [
+        {
+          "id": "ari:cloud:jira:synthetic-pay:issue/10094",
+          "key": "PAY-94",
+          "summary": "Verify regional gateway worker TLS 1.3 handshake",
+          "status": "To Do",
+          "priority": "High",
+          "assignee": null,
+          "dueDate": null,
+          "projectKey": "PAY",
+          "projectName": "Payments Platform",
+          "synthetic": true,
+          "source": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "PAY-94",
+            "displayTitle": "Downstream · PAY-94",
+            "relationshipType": "BLOCKS",
+            "synthetic": true
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "fromId": "ari:cloud:jira:synthetic-pay:issue/10093",
+          "toId": "ari:cloud:jira:synthetic-pay:issue/10094",
+          "kind": "BLOCKS",
+          "evidence": {
+            "sourceType": "synthetic_mock",
+            "sourceId": "rel-blocks-10093-10094",
+            "displayTitle": "BLOCKS PAY-93 -> PAY-94",
+            "relationshipType": "BLOCKS",
+            "synthetic": true
+          }
+        }
+      ],
+      "artifacts": [],
+      "traces": [
+        {
+          "queryName": "jiraWorkItemDownstreamHierarchy",
+          "mode": "mock",
+          "durationMs": 18,
+          "resultCount": 1,
+          "outcome": "partial",
+          "errorCode": "RATE_LIMITED"
+        }
+      ],
+      "uncertaintyNotes": [
+        "Downstream pagination halted on page 2 due to rate limiting; additional downstream dependencies may exist."
+      ]
+    },
+    "PAY-95": {
+      "scenario": "permission_denied_query",
+      "synthetic": true,
+      "workItem": {
+        "id": "ari:cloud:jira:synthetic-pay:issue/10095",
+        "key": "PAY-95",
+        "summary": "Audit settlement reconciliation export permissions",
+        "status": "In Progress",
+        "priority": "Medium",
+        "assignee": {
+          "accountId": "synthetic-riley-chen",
+          "displayName": "Riley Chen"
+        },
+        "updatedAt": "2026-12-12T10:00:00Z",
+        "dueDate": null,
+        "projectKey": "PAY",
+        "projectName": "Payments Platform",
+        "synthetic": true,
+        "source": {
+          "sourceType": "synthetic_mock",
+          "sourceId": "PAY-95",
+          "displayTitle": "Synthetic Jira Issue PAY-95",
+          "relationshipType": "ASSIGNED_WORK",
+          "synthetic": true
+        }
+      },
+      "relatedItems": [],
+      "relationships": [],
+      "artifacts": [],
+      "traces": [
+        {
+          "queryName": "jiraWorkItemHierarchy",
+          "mode": "mock",
+          "durationMs": 5,
+          "resultCount": 0,
+          "outcome": "permission_denied",
+          "errorCode": "PERMISSION_DENIED"
+        },
+        {
+          "queryName": "jiraWorkItemDevelopmentArtifacts",
+          "mode": "mock",
+          "durationMs": 5,
+          "resultCount": 0,
+          "outcome": "permission_denied",
+          "errorCode": "PERMISSION_DENIED"
+        }
+      ],
+      "uncertaintyNotes": [
+        "Synthetic permission-denied state: Teamwork Graph hierarchy and development artifact scopes were unavailable; missing results are NOT healthy."
+      ]
+    }
+  }
+}

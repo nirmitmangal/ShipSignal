@@ -42,6 +42,9 @@ export interface TwgJiraWorkItemNode {
   assigneeName?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+  dueDate?: string | null;
+  projectKey?: string | null;
+  projectName?: string | null;
   webUrl?: string | null;
 }
 
@@ -56,6 +59,7 @@ export interface TwgArtifactNode {
   containerId?: string | null;
   repositoryName?: string | null;
   repositoryUrl?: string | null;
+  updatedAt?: string | null;
   capturedAt?: string | null;
 }
 
@@ -178,6 +182,9 @@ export function normalizeJiraNodeToWorkItem(
     priority: extractPriorityText(node.priority),
     assignee: extractAssignee(node),
     updatedAt: timestamp,
+    dueDate: node.dueDate ?? null,
+    projectKey: node.projectKey ?? null,
+    projectName: node.projectName ?? null,
     synthetic: params.synthetic,
     source: {
       sourceType: params.sourceType,
@@ -361,6 +368,7 @@ export function normalizeDevelopmentArtifacts(
       url,
       repository: repo,
       state,
+      updatedAt: node.updatedAt ?? node.capturedAt ?? null,
       synthetic: params.synthetic,
       source: {
         sourceType: params.sourceType,
@@ -437,6 +445,9 @@ export interface RawTwgBundle {
         priority?: string;
         assigneeName?: string | null;
         updatedAt?: string;
+        dueDate?: string | null;
+        projectKey?: string | null;
+        projectName?: string | null;
         webUrl?: string;
       };
       parent?: {
@@ -445,6 +456,9 @@ export interface RawTwgBundle {
         summary: string;
         status?: string;
         priority?: string;
+        dueDate?: string | null;
+        projectKey?: string | null;
+        projectName?: string | null;
         webUrl?: string;
         relationshipSource: 'teamwork_graph' | 'jira_read_api';
       } | null;
@@ -457,6 +471,41 @@ export interface RawTwgBundle {
           status?: string;
           priority?: string;
           assigneeName?: string | null;
+          dueDate?: string | null;
+          projectKey?: string | null;
+          projectName?: string | null;
+          webUrl?: string;
+        };
+        relationshipSource: 'teamwork_graph' | 'jira_read_api';
+      }>;
+      blocks?: Array<{
+        fromId: string;
+        toItem: {
+          id: string;
+          key?: string;
+          summary: string;
+          status?: string;
+          priority?: string;
+          assigneeName?: string | null;
+          dueDate?: string | null;
+          projectKey?: string | null;
+          projectName?: string | null;
+          webUrl?: string;
+        };
+        relationshipSource: 'teamwork_graph' | 'jira_read_api';
+      }>;
+      children?: Array<{
+        fromId: string;
+        toItem: {
+          id: string;
+          key?: string;
+          summary: string;
+          status?: string;
+          priority?: string;
+          assigneeName?: string | null;
+          dueDate?: string | null;
+          projectKey?: string | null;
+          projectName?: string | null;
           webUrl?: string;
         };
         relationshipSource: 'teamwork_graph' | 'jira_read_api';
@@ -468,6 +517,7 @@ export interface RawTwgBundle {
         repoName?: string;
         repoUrl?: string;
         state?: string;
+        updatedAt?: string | null;
         capturedAt?: string;
       }>;
       commits: Array<{
@@ -596,6 +646,9 @@ export function normalizeWorkItemContext(
       priority: entry.workItem.priority,
       assigneeName: entry.workItem.assigneeName,
       updatedAt: entry.workItem.updatedAt,
+      dueDate: entry.workItem.dueDate ?? null,
+      projectKey: entry.workItem.projectKey ?? null,
+      projectName: entry.workItem.projectName ?? null,
       webUrl: entry.workItem.webUrl,
     },
     {
@@ -687,6 +740,88 @@ export function normalizeWorkItemContext(
     });
   }
 
+  for (const blk of entry.blocks ?? []) {
+    const relSource =
+      blk.relationshipSource === 'teamwork_graph' ? primarySourceType : jiraFallbackSourceType;
+    if (!knownItemIds.has(blk.toItem.id)) {
+      knownItemIds.add(blk.toItem.id);
+      relatedItems.push({
+        id: blk.toItem.id,
+        key: blk.toItem.key ?? null,
+        summary: blk.toItem.summary,
+        status: blk.toItem.status ?? null,
+        priority: blk.toItem.priority ?? null,
+        assignee: blk.toItem.assigneeName ? { displayName: blk.toItem.assigneeName } : null,
+        dueDate: blk.toItem.dueDate ?? null,
+        projectKey: blk.toItem.projectKey ?? null,
+        projectName: blk.toItem.projectName ?? null,
+        synthetic: bundle.synthetic,
+        source: {
+          sourceType: relSource,
+          sourceId: blk.toItem.key ?? blk.toItem.id,
+          displayTitle: `Downstream · ${blk.toItem.key ?? blk.toItem.id}`,
+          sourceUrl: safeExternalUrl(blk.toItem.webUrl),
+          relationshipType: 'BLOCKS',
+          synthetic: bundle.synthetic,
+        },
+      });
+    }
+    relationships.push({
+      fromId: blk.fromId,
+      toId: blk.toItem.id,
+      kind: 'BLOCKS',
+      evidence: {
+        sourceType: relSource,
+        sourceId: `rel-blocks-${blk.fromId}-${blk.toItem.key ?? blk.toItem.id}`,
+        displayTitle: `BLOCKS -> ${blk.toItem.key ?? blk.toItem.id}`,
+        sourceUrl: safeExternalUrl(blk.toItem.webUrl),
+        relationshipType: 'BLOCKS',
+        synthetic: bundle.synthetic,
+      },
+    });
+  }
+
+  for (const child of entry.children ?? []) {
+    const relSource =
+      child.relationshipSource === 'teamwork_graph' ? primarySourceType : jiraFallbackSourceType;
+    if (!knownItemIds.has(child.toItem.id)) {
+      knownItemIds.add(child.toItem.id);
+      relatedItems.push({
+        id: child.toItem.id,
+        key: child.toItem.key ?? null,
+        summary: child.toItem.summary,
+        status: child.toItem.status ?? null,
+        priority: child.toItem.priority ?? null,
+        assignee: child.toItem.assigneeName ? { displayName: child.toItem.assigneeName } : null,
+        dueDate: child.toItem.dueDate ?? null,
+        projectKey: child.toItem.projectKey ?? null,
+        projectName: child.toItem.projectName ?? null,
+        synthetic: bundle.synthetic,
+        source: {
+          sourceType: relSource,
+          sourceId: child.toItem.key ?? child.toItem.id,
+          displayTitle: `Child · ${child.toItem.key ?? child.toItem.id}`,
+          sourceUrl: safeExternalUrl(child.toItem.webUrl),
+          relationshipType: 'CHILD',
+          synthetic: bundle.synthetic,
+        },
+      });
+    }
+    relationships.push({
+      fromId: child.fromId,
+      toId: child.toItem.id,
+      kind: 'CHILD',
+      evidence: {
+        sourceType: relSource,
+        sourceId: `rel-child-${child.fromId}-${child.toItem.key ?? child.toItem.id}`,
+        displayTitle: `CHILD ${entry.workItem.key ?? entry.workItem.id} -> ${child.toItem.key ?? child.toItem.id}`,
+        sourceUrl: safeExternalUrl(child.toItem.webUrl),
+        relationshipType: 'CHILD',
+        synthetic: bundle.synthetic,
+      },
+    });
+  }
+
   const artifacts: DevelopmentArtifact[] = [
     ...entry.pullRequests.map((pr) => ({
       id: pr.id,
@@ -695,6 +830,7 @@ export function normalizeWorkItemContext(
       url: safeExternalUrl(pr.url),
       repository: pr.repoName ? { name: pr.repoName, url: safeExternalUrl(pr.repoUrl) } : undefined,
       state: pr.state,
+      updatedAt: pr.updatedAt ?? pr.capturedAt ?? null,
       synthetic: bundle.synthetic,
       source: {
         sourceType: primarySourceType,

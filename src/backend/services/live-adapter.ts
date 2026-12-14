@@ -11,6 +11,7 @@ import {
   HandoffBrief,
   RecentWorkContextResponse,
   RecentWorkContextResponseSchema,
+  RelationshipKind,
   ShipSignalAdapter,
   WorkItemContext,
   WorkItemContextSchema,
@@ -56,6 +57,8 @@ export interface JiraIssueRest {
     priority?: { name?: string };
     assignee?: { accountId?: string; displayName?: string } | null;
     updated?: string;
+    duedate?: string | null;
+    project?: { key?: string; name?: string };
     parent?: {
       id: string;
       key: string;
@@ -65,9 +68,27 @@ export interface JiraIssueRest {
         priority?: { name?: string };
       };
     };
+    subtasks?: Array<{
+      id: string;
+      key: string;
+      fields?: {
+        summary?: string;
+        status?: { name?: string };
+        priority?: { name?: string };
+      };
+    }>;
     issuelinks?: Array<{
-      type?: { inward?: string };
+      type?: { inward?: string; outward?: string };
       inwardIssue?: {
+        id: string;
+        key: string;
+        fields?: {
+          summary?: string;
+          status?: { name?: string };
+          priority?: { name?: string };
+        };
+      };
+      outwardIssue?: {
         id: string;
         key: string;
         fields?: {
@@ -235,7 +256,7 @@ export function createForgeJiraReadTransport(): JiraReadTransport {
         const res = await api
           .asUser()
           .requestJira(
-            route`/rest/api/3/search/jql?jql=${jql}&maxResults=${maxResults}&fields=summary,status,priority,assignee,updated`,
+            route`/rest/api/3/search/jql?jql=${jql}&maxResults=${maxResults}&fields=summary,status,priority,assignee,updated,duedate,project`,
           );
         if (!res.ok) {
           return {
@@ -269,7 +290,7 @@ export function createForgeJiraReadTransport(): JiraReadTransport {
         const res = await api
           .asUser()
           .requestJira(
-            route`/rest/api/3/issue/${issueKeyOrId}?fields=summary,status,priority,assignee,updated,parent,issuelinks`,
+            route`/rest/api/3/issue/${issueKeyOrId}?fields=summary,status,priority,assignee,updated,duedate,project,parent,subtasks,issuelinks`,
           );
         if (!res.ok) {
           return {
@@ -483,6 +504,9 @@ export class LiveAdapter implements ShipSignalAdapter {
           }
         : null,
       updatedAt: issue.fields.updated ?? null,
+      dueDate: issue.fields.duedate ?? null,
+      projectKey: issue.fields.project?.key ?? null,
+      projectName: issue.fields.project?.name ?? null,
       source: {
         sourceType: 'jira_read_api',
         sourceId: issue.key,
@@ -581,7 +605,7 @@ export class LiveAdapter implements ShipSignalAdapter {
 
   private async fetchRemainingHierarchyKind(
     workItemAri: string,
-    kind: 'PARENT' | 'BLOCKED_BY',
+    kind: RelationshipKind,
     initialEdges: TwgJiraWorkItemNode[],
     initialPageInfo?: PageInfo | null,
   ): Promise<{
@@ -672,9 +696,13 @@ export class LiveAdapter implements ShipSignalAdapter {
     const effectiveAri =
       workItemAri ?? `ari:cloud:jira:${cloudId ?? 'cloud-site'}:issue/${jiraIssue!.id}`;
 
-    const [twgItem, twgHierarchy, artifactsPaged] = await Promise.all([
+    const [twgItem, twgHierarchy, twgDownstreamHierarchy, artifactsPaged] = await Promise.all([
       this.twg.execute(TEAMWORK_GRAPH_QUERIES.jiraWorkItem.graphql, { id: effectiveAri }),
       this.twg.execute(TEAMWORK_GRAPH_QUERIES.jiraWorkItemHierarchy.graphql, {
+        id: effectiveAri,
+        first: this.pageSize,
+      }),
+      this.twg.execute(TEAMWORK_GRAPH_QUERIES.jiraWorkItemDownstreamHierarchy.graphql, {
         id: effectiveAri,
         first: this.pageSize,
       }),
@@ -747,6 +775,18 @@ export class LiveAdapter implements ShipSignalAdapter {
             errorCode: twgHierarchy.errorCode,
           },
           {
+            queryName: 'jiraWorkItemDownstreamHierarchy',
+            mode: 'live',
+            durationMs: twgDownstreamHierarchy.durationMs,
+            resultCount: 0,
+            outcome: twgDownstreamHierarchy.ok
+              ? 'empty'
+              : twgDownstreamHierarchy.errorCode === 'PERMISSION_DENIED'
+                ? 'permission_denied'
+                : 'temporary_failure',
+            errorCode: twgDownstreamHierarchy.errorCode,
+          },
+          {
             queryName: 'jiraWorkItemDevelopmentArtifacts',
             mode: 'live',
             durationMs: artifactsPaged.durationMs,
@@ -766,6 +806,10 @@ export class LiveAdapter implements ShipSignalAdapter {
       HierarchyConnectionShape<TwgJiraWorkItemNode> | undefined;
     const blockedConn = twgHierarchy.data?.blockedBy as
       HierarchyConnectionShape<TwgJiraWorkItemNode> | undefined;
+    const blocksConn = twgDownstreamHierarchy.data?.blocks as
+      HierarchyConnectionShape<TwgJiraWorkItemNode> | undefined;
+    const childrenConn = twgDownstreamHierarchy.data?.children as
+      HierarchyConnectionShape<TwgJiraWorkItemNode> | undefined;
 
     const initialParents = (parentConn?.edges ?? [])
       .map((e) => e?.node)
@@ -773,8 +817,14 @@ export class LiveAdapter implements ShipSignalAdapter {
     const initialBlockers = (blockedConn?.edges ?? [])
       .map((e) => e?.node)
       .filter((n): n is TwgJiraWorkItemNode => Boolean(n?.id));
+    const initialBlocks = (blocksConn?.edges ?? [])
+      .map((e) => e?.node)
+      .filter((n): n is TwgJiraWorkItemNode => Boolean(n?.id));
+    const initialChildren = (childrenConn?.edges ?? [])
+      .map((e) => e?.node)
+      .filter((n): n is TwgJiraWorkItemNode => Boolean(n?.id));
 
-    const [extraParents, extraBlockers] = await Promise.all([
+    const [extraParents, extraBlockers, extraBlocks, extraChildren] = await Promise.all([
       parentConn?.pageInfo?.hasNextPage
         ? this.fetchRemainingHierarchyKind(
             effectiveAri,
@@ -801,6 +851,32 @@ export class LiveAdapter implements ShipSignalAdapter {
             durationMs: 0,
             errorCode: undefined as ErrorCode | undefined,
           }),
+      blocksConn?.pageInfo?.hasNextPage
+        ? this.fetchRemainingHierarchyKind(
+            effectiveAri,
+            'BLOCKS',
+            initialBlocks,
+            blocksConn.pageInfo,
+          )
+        : Promise.resolve({
+            nodes: initialBlocks,
+            truncated: false,
+            durationMs: 0,
+            errorCode: undefined as ErrorCode | undefined,
+          }),
+      childrenConn?.pageInfo?.hasNextPage
+        ? this.fetchRemainingHierarchyKind(
+            effectiveAri,
+            'CHILD',
+            initialChildren,
+            childrenConn.pageInfo,
+          )
+        : Promise.resolve({
+            nodes: initialChildren,
+            truncated: false,
+            durationMs: 0,
+            errorCode: undefined as ErrorCode | undefined,
+          }),
     ]);
 
     const workItem = normalizeJiraNodeToWorkItem(
@@ -814,6 +890,9 @@ export class LiveAdapter implements ShipSignalAdapter {
         priority: jiraIssue?.fields.priority?.name ?? twgNode?.priority,
         assignee: jiraIssue?.fields.assignee ?? twgNode?.assignee,
         updatedAt: jiraIssue?.fields.updated ?? twgNode?.createdAt,
+        dueDate: jiraIssue?.fields.duedate ?? twgNode?.dueDate ?? null,
+        projectKey: jiraIssue?.fields.project?.key ?? twgNode?.projectKey ?? null,
+        projectName: jiraIssue?.fields.project?.name ?? twgNode?.projectName ?? null,
         webUrl:
           twgNode?.webUrl ??
           (this.ctx.siteUrl ? `${this.ctx.siteUrl}/browse/${resolvedKey}` : undefined),
@@ -831,14 +910,22 @@ export class LiveAdapter implements ShipSignalAdapter {
 
     const addRelatedNode = (
       node: TwgJiraWorkItemNode,
-      relationshipKind: 'PARENT' | 'BLOCKED_BY',
+      relationshipKind: RelationshipKind,
       sourceType: 'teamwork_graph' | 'jira_read_api',
     ) => {
       const targetId = node.id?.trim();
       if (!targetId) return;
+      const displayPrefix =
+        relationshipKind === 'PARENT'
+          ? 'Parent'
+          : relationshipKind === 'CHILD'
+            ? 'Child'
+            : relationshipKind === 'BLOCKS'
+              ? 'Downstream'
+              : 'Blocker';
       const item = normalizeJiraNodeToWorkItem(node, {
         sourceType,
-        displayPrefix: relationshipKind === 'PARENT' ? 'Parent' : 'Blocker',
+        displayPrefix,
         relationshipType: relationshipKind,
       });
       if (item && !seenRelatedIds.has(targetId)) {
@@ -853,20 +940,30 @@ export class LiveAdapter implements ShipSignalAdapter {
       );
       if (!duplicate) {
         const displayId = node.key ?? targetId;
+        const sourceId =
+          relationshipKind === 'PARENT'
+            ? `rel-parent-${displayId}`
+            : relationshipKind === 'CHILD'
+              ? `rel-child-${effectiveAri}-${displayId}`
+              : relationshipKind === 'BLOCKS'
+                ? `rel-blocks-${effectiveAri}-${displayId}`
+                : `rel-blocked-${effectiveAri}-${displayId}`;
+        const displayTitle =
+          relationshipKind === 'PARENT'
+            ? `PARENT ${displayId} -> ${resolvedKey}`
+            : relationshipKind === 'CHILD'
+              ? `CHILD ${resolvedKey} -> ${displayId}`
+              : relationshipKind === 'BLOCKS'
+                ? `BLOCKS ${resolvedKey} -> ${displayId}`
+                : `BLOCKED_BY ${resolvedKey} -> ${displayId}`;
         relationships.push({
           fromId,
           toId,
           kind: relationshipKind,
           evidence: {
             sourceType,
-            sourceId:
-              relationshipKind === 'PARENT'
-                ? `rel-parent-${displayId}`
-                : `rel-blocked-${effectiveAri}-${displayId}`,
-            displayTitle:
-              relationshipKind === 'PARENT'
-                ? `PARENT ${displayId} -> ${resolvedKey}`
-                : `BLOCKED_BY ${resolvedKey} -> ${displayId}`,
+            sourceId,
+            displayTitle,
             sourceUrl: safeExternalUrl(node.webUrl),
             relationshipType: relationshipKind,
           },
@@ -880,8 +977,21 @@ export class LiveAdapter implements ShipSignalAdapter {
     for (const blockerNode of extraBlockers.nodes) {
       addRelatedNode(blockerNode, 'BLOCKED_BY', 'teamwork_graph');
     }
+    for (const downstreamNode of extraBlocks.nodes) {
+      addRelatedNode(downstreamNode, 'BLOCKS', 'teamwork_graph');
+    }
+    for (const childNode of extraChildren.nodes) {
+      addRelatedNode(childNode, 'CHILD', 'teamwork_graph');
+    }
 
-    // Jira Read API enrichment when Teamwork Graph parent/links were empty or denied
+    const hasRelationForKey = (kind: RelationshipKind, key: string) =>
+      relationships.some((r) => {
+        if (r.kind !== kind) return false;
+        const peerId = r.kind === 'PARENT' ? r.fromId : r.toId;
+        return relatedItems.find((item) => item.id === peerId)?.key === key;
+      });
+
+    // Jira Read API enrichment when Teamwork Graph links were empty or unavailable
     const restCloud = cloudId ?? 'cloud-site';
     if (jiraIssue?.fields.parent && !relationships.some((r) => r.kind === 'PARENT')) {
       const p = jiraIssue.fields.parent;
@@ -899,12 +1009,28 @@ export class LiveAdapter implements ShipSignalAdapter {
       );
     }
 
+    for (const subtask of jiraIssue?.fields.subtasks ?? []) {
+      if (!hasRelationForKey('CHILD', subtask.key)) {
+        addRelatedNode(
+          {
+            id: `ari:cloud:jira:${restCloud}:issue/${subtask.id}`,
+            key: subtask.key,
+            summary: subtask.fields?.summary ?? subtask.key,
+            status: subtask.fields?.status?.name ? { name: subtask.fields.status.name } : null,
+            priority: subtask.fields?.priority?.name ?? null,
+            webUrl: this.ctx.siteUrl ? `${this.ctx.siteUrl}/browse/${subtask.key}` : undefined,
+          },
+          'CHILD',
+          'jira_read_api',
+        );
+      }
+    }
+
     for (const link of jiraIssue?.fields.issuelinks ?? []) {
       const inward = (link.type?.inward ?? '').toLowerCase();
       if (inward.includes('blocked by') && link.inwardIssue) {
         const issue = link.inwardIssue;
-        const alreadyHaveKey = relatedItems.some((item) => item.key === issue.key);
-        if (!alreadyHaveKey) {
+        if (!hasRelationForKey('BLOCKED_BY', issue.key)) {
           addRelatedNode(
             {
               id: `ari:cloud:jira:${restCloud}:issue/${issue.id}`,
@@ -915,6 +1041,25 @@ export class LiveAdapter implements ShipSignalAdapter {
               webUrl: this.ctx.siteUrl ? `${this.ctx.siteUrl}/browse/${issue.key}` : undefined,
             },
             'BLOCKED_BY',
+            'jira_read_api',
+          );
+        }
+      }
+
+      const outward = (link.type?.outward ?? '').toLowerCase();
+      if (outward.includes('blocks') && link.outwardIssue) {
+        const issue = link.outwardIssue;
+        if (!hasRelationForKey('BLOCKS', issue.key)) {
+          addRelatedNode(
+            {
+              id: `ari:cloud:jira:${restCloud}:issue/${issue.id}`,
+              key: issue.key,
+              summary: issue.fields?.summary ?? issue.key,
+              status: issue.fields?.status?.name ? { name: issue.fields.status.name } : null,
+              priority: issue.fields?.priority?.name ?? null,
+              webUrl: this.ctx.siteUrl ? `${this.ctx.siteUrl}/browse/${issue.key}` : undefined,
+            },
+            'BLOCKS',
             'jira_read_api',
           );
         }
@@ -932,7 +1077,18 @@ export class LiveAdapter implements ShipSignalAdapter {
           'Teamwork Graph hierarchy query did not succeed; verified Jira read links used where available.',
       );
     }
-    if (extraParents.truncated || extraBlockers.truncated) {
+    if (!twgDownstreamHierarchy.ok) {
+      uncertaintyNotes.push(
+        twgDownstreamHierarchy.errorMessage ??
+          'Teamwork Graph downstream hierarchy query (BLOCKS/CHILD) was unavailable; verified Jira read links and subtasks used where available.',
+      );
+    }
+    if (
+      extraParents.truncated ||
+      extraBlockers.truncated ||
+      extraBlocks.truncated ||
+      extraChildren.truncated
+    ) {
       uncertaintyNotes.push(
         'Hierarchy results were truncated due to partial Teamwork Graph pagination.',
       );
@@ -952,13 +1108,27 @@ export class LiveAdapter implements ShipSignalAdapter {
       );
     }
 
+    const upstreamCount = extraParents.nodes.length + extraBlockers.nodes.length;
+    const downstreamCount = extraBlocks.nodes.length + extraChildren.nodes.length;
     const hierarchyOutcome: GraphQueryOutcome = !twgHierarchy.ok
       ? twgHierarchy.errorCode === 'PERMISSION_DENIED'
         ? 'permission_denied'
         : 'temporary_failure'
       : extraParents.truncated || extraBlockers.truncated
         ? 'partial'
-        : relationships.length > 0
+        : upstreamCount > 0 ||
+            relationships.some((r) => r.kind === 'PARENT' || r.kind === 'BLOCKED_BY')
+          ? 'success'
+          : 'empty';
+
+    const downstreamOutcome: GraphQueryOutcome = !twgDownstreamHierarchy.ok
+      ? twgDownstreamHierarchy.errorCode === 'PERMISSION_DENIED'
+        ? 'permission_denied'
+        : 'temporary_failure'
+      : extraBlocks.truncated || extraChildren.truncated
+        ? 'partial'
+        : downstreamCount > 0 ||
+            relationships.some((r) => r.kind === 'BLOCKS' || r.kind === 'CHILD')
           ? 'success'
           : 'empty';
 
@@ -981,9 +1151,19 @@ export class LiveAdapter implements ShipSignalAdapter {
         queryName: 'jiraWorkItemHierarchy',
         mode: 'live',
         durationMs: twgHierarchy.durationMs + extraParents.durationMs + extraBlockers.durationMs,
-        resultCount: extraParents.nodes.length + extraBlockers.nodes.length,
+        resultCount: upstreamCount,
         outcome: hierarchyOutcome,
         errorCode: twgHierarchy.errorCode ?? extraParents.errorCode ?? extraBlockers.errorCode,
+      },
+      {
+        queryName: 'jiraWorkItemDownstreamHierarchy',
+        mode: 'live',
+        durationMs:
+          twgDownstreamHierarchy.durationMs + extraBlocks.durationMs + extraChildren.durationMs,
+        resultCount: downstreamCount,
+        outcome: downstreamOutcome,
+        errorCode:
+          twgDownstreamHierarchy.errorCode ?? extraBlocks.errorCode ?? extraChildren.errorCode,
       },
       {
         queryName: 'jiraWorkItemDevelopmentArtifacts',

@@ -125,11 +125,69 @@ export const TEAMWORK_GRAPH_QUERIES = {
       }
     `,
   },
+  jiraWorkItemDownstreamHierarchy: {
+    name: 'jiraWorkItemDownstreamHierarchy',
+    requiredScopes: ['read:graph:issue:jira'],
+    description:
+      'Traverse documented BLOCKS and CHILD hierarchy relationships relative to a JiraWorkItem ARI.',
+    graphql: `
+      query ShipSignalWorkItemDownstreamHierarchy($id: ID!, $first: Int!) {
+        blocks: jiraWorkItemHierarchy(id: $id, kinds: [BLOCKS], first: $first) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+          edges {
+            node {
+              __typename
+              ... on JiraWorkItem {
+                id
+                key
+                summary
+                status {
+                  name
+                }
+                assignee {
+                  name
+                }
+                createdAt
+                webUrl
+              }
+            }
+          }
+        }
+        children: jiraWorkItemHierarchy(id: $id, kinds: [CHILD], first: $first) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+          edges {
+            node {
+              __typename
+              ... on JiraWorkItem {
+                id
+                key
+                summary
+                status {
+                  name
+                }
+                assignee {
+                  name
+                }
+                createdAt
+                webUrl
+              }
+            }
+          }
+        }
+      }
+    `,
+  },
   jiraWorkItemHierarchyPage: {
     name: 'jiraWorkItemHierarchyPage',
     requiredScopes: ['read:graph:issue:jira'],
     description:
-      'Fetch subsequent cursor pages for a single JiraWorkItemHierarchyKind (PARENT or BLOCKED_BY).',
+      'Fetch subsequent cursor pages for a single JiraWorkItemHierarchyKind (PARENT, BLOCKED_BY, BLOCKS, or CHILD).',
     graphql: `
       query ShipSignalWorkItemHierarchyPage(
         $id: ID!

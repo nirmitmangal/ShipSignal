@@ -12,6 +12,9 @@
         "displayName": "Riley Chen"
       },
       "updatedAt": "2026-12-12T18:20:00Z",
+      "dueDate": "2026-12-18",
+      "projectKey": "PAY",
+      "projectName": "Payments Platform",
       "synthetic": true,
       "source": {
         "sourceType": "synthetic_mock",
@@ -54,6 +57,9 @@
         "displayName": "Riley Chen"
       },
       "updatedAt": "2026-12-12T17:10:00Z",
+      "dueDate": "2026-12-19",
+      "projectKey": "PAY",
+      "projectName": "Payments Platform",
       "synthetic": true,
       "source": {
         "sourceType": "synthetic_mock",

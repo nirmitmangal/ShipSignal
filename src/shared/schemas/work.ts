@@ -16,12 +16,21 @@ export const AssignedWorkItemSchema = z.object({
   priority: z.string().min(1).nullable().optional(),
   assignee: UserSummarySchema.nullable().optional(),
   updatedAt: z.string().min(1).nullable().optional(),
+  dueDate: z.string().min(1).nullable().optional(),
+  projectKey: z.string().min(1).nullable().optional(),
+  projectName: z.string().min(1).nullable().optional(),
   synthetic: z.boolean().optional(),
   source: EvidenceReferenceSchema,
 });
 export type AssignedWorkItem = z.infer<typeof AssignedWorkItemSchema>;
 
-export const RelationshipKindSchema = z.enum(['PARENT', 'BLOCKED_BY']);
+/**
+ * Relationship kind semantics (strictly separated):
+ * - Hierarchy: `PARENT` (fromId = parent -> toId = child), `CHILD` (fromId = parent -> toId = child)
+ * - Dependency: `BLOCKED_BY` (fromId = blocked -> toId = blocker), `BLOCKS` (fromId = blocker -> toId = blocked)
+ * Hierarchy relationships must never be treated as blocking dependencies by default.
+ */
+export const RelationshipKindSchema = z.enum(['PARENT', 'BLOCKED_BY', 'BLOCKS', 'CHILD']);
 export type RelationshipKind = z.infer<typeof RelationshipKindSchema>;
 
 export const WorkItemRelationshipSchema = z.object({
@@ -54,6 +63,7 @@ export const DevelopmentArtifactSchema = z.object({
     })
     .optional(),
   state: z.string().min(1).optional(),
+  updatedAt: z.string().min(1).nullable().optional(),
   synthetic: z.boolean().optional(),
   source: EvidenceReferenceSchema,
 });

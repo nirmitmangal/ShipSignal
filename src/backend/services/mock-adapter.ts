@@ -3,6 +3,7 @@ import emptyDependenciesJson from '../../../fixtures/mock/empty-dependencies.jso
 import extendedContextsJson from '../../../fixtures/mock/extended-contexts.json';
 import missingArtifactsJson from '../../../fixtures/mock/missing-artifacts.json';
 import recentContextJson from '../../../fixtures/mock/recent-context.json';
+import riskScenariosJson from '../../../fixtures/mock/risk-scenarios.json';
 import workContextFullJson from '../../../fixtures/mock/work-context-full.json';
 import { compileHandoffBrief } from '../../shared/brief/brief-compiler';
 import {
@@ -19,6 +20,7 @@ import {
 const MOCK_TS = '2026-12-12T18:25:00Z';
 
 const MOCK_CONTEXT_MAP: Record<string, unknown> = {
+  ...(riskScenariosJson.contextsByKey as Record<string, unknown>),
   'PAY-42': workContextFullJson,
   'PAY-51': emptyDependenciesJson,
   'PAY-63': missingArtifactsJson,
