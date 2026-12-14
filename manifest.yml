@@ -1,14 +1,8 @@
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/751a9e0b-a005-44ba-a11c-ec4f1bbb1ebc
   description: Evidence-backed Jira work context and blocker analysis
   runtime:
     name: nodejs24.x
-  # NOTE (Stage 0 Compatibility Record):
-  # Atlassian docs specify `app.rovo` (`tag: shipsig`, `description: Evidence-backed Jira work context and blocker analysis`,
-  # `keywords: [jira, blockers, handoffs]`) ahead of the January 5, 2027 requirement for rovo:skill / rovo:mcp.
-  # The installed stable `@forge/manifest@13.10.0` (in `@forge/cli@16.1.0`) rejects `app.rovo` as an additional property.
-  # Recorded in ARCHITECTURE.md Decision Log and Stage 0 Report; add `app.rovo` once `@forge/manifest` enables it in stable.
-
 modules:
   jira:globalPage:
     - key: shipsignal-workbench
@@ -27,7 +21,8 @@ modules:
   rovo:agent:
     - key: shipsignal-agent
       name: ShipSignal
-      description: Evidence-backed Jira work context, parent/BLOCKED_BY traversal, and handoff analysis.
+      description: Evidence-backed Jira work context, parent/BLOCKED_BY traversal, and
+        handoff analysis.
       prompt: |
         You are ShipSignal, a read-only Jira engineering context analyst.
         Always invoke ShipSignal actions before making factual claims.
@@ -61,7 +56,8 @@ modules:
     - key: get-assigned-work-items
       name: Get Assigned Work Items
       function: rovo-action-fn
-      description: Read-only lookup of Jira work items assigned to the current engineer with evidence references.
+      description: Read-only lookup of Jira work items assigned to the current
+        engineer with evidence references.
       actionVerb: GET
       inputs:
         mode:
@@ -73,7 +69,8 @@ modules:
     - key: get-work-item-context
       name: Get Work Item Context
       function: rovo-action-fn
-      description: Read-only traversal of PARENT and BLOCKED_BY relationships and linked development artifacts for a work item.
+      description: Read-only traversal of PARENT and BLOCKED_BY relationships and
+        linked development artifacts for a work item.
       actionVerb: GET
       inputs:
         workItemId:
@@ -90,7 +87,8 @@ modules:
     - key: get-recent-work-context
       name: Get Recent Work Context
       function: rovo-action-fn
-      description: Read-only lookup of recent user work items without implying unverified dependency links.
+      description: Read-only lookup of recent user work items without implying
+        unverified dependency links.
       actionVerb: GET
       inputs:
         mode:
@@ -102,7 +100,8 @@ modules:
     - key: build-handoff-brief
       name: Build Handoff Brief
       function: rovo-action-fn
-      description: Builds an evidence-backed handoff brief with factual findings, next action, and uncertainty state.
+      description: Builds an evidence-backed handoff brief with factual findings, next
+        action, and uncertainty state.
       actionVerb: GET
       inputs:
         workItemId:
