@@ -1,23 +1,25 @@
 ---
 name: shipsignal-handoff
-description: Traverses Jira PARENT and BLOCKED_BY links plus development artifacts into an evidence-backed handoff brief.
+description: Deterministic engineering risk, dependency blast-radius, blocker simulation, and read-only recovery guidance.
 ---
 
-# ShipSignal Handoff Skill
+# ShipSignal Engineering Intelligence Skill
 
-Use this read-only procedure whenever an engineer asks for Jira work context, upstream blockers, linked code artifacts, or a handoff brief.
+Use these strictly read-only tools whenever an engineer asks why work is risky, what a blocker affects, what happens if a blocker slips, or which recovery step to prioritize.
 
-## Procedure
+## When to Invoke Each Tool
 
-1. **Retrieve Selected Work Item:** Call `get-assigned-work-items` to list assigned Jira issues, or identify the requested Jira key / Teamwork Graph ARI (`workItemId`).
-2. **Retrieve Explicit Hierarchy Relationships:** Call `get-work-item-context` to traverse verified `PARENT` and `BLOCKED_BY` relationships with preserved directionality.
-3. **Retrieve Linked Development Artifacts:** Inspect the pull requests, commits, branches, deployments, and repositories returned alongside the work item context.
-4. **Validate Evidence & Separate Supplementary Context:** Confirm every claim maps to an explicit `EvidenceReference`. Optionally call `get-recent-work-context` for supplementary awareness, never treating unlinked recent items as confirmed Jira dependencies.
-5. **Compile Deterministic Handoff Brief:** Call `build-handoff-brief` with `workItemId` to produce factual findings, status classification, and the evidence-backed next action.
-6. **Explain Uncertainty & Missing Context:** Surface any missing scopes, absent parent links, unlinked artifacts, or Graph errors explicitly.
+1. **`get-assigned-work-items`**: List assigned Jira issues before selecting an investigation target.
+2. **`analyze-work-risk`**: Evaluate deterministic rule-based risk signals, confidence, provenance, and missing context for a `workItemId`.
+3. **`analyze-dependency-blast-radius`**: Trace bounded upstream blockers (`BLOCKED_BY`), downstream impact (`BLOCKS`), shared blockers, and cycles for a `workItemId` (with optional `maxDepth`).
+4. **`simulate-blocker-delay`**: Model hypothetical exposure for a `blockerId` with integer `delayDays` (`0..60`) and optional `assumeSerialPropagation`. Never predict release dates.
+5. **`get-recovery-plan`**: Return ranked read-only `P0`/`P1`/`P2` recovery actions grounded in evidence.
+6. **`build-handoff-brief`** / **`get-work-item-context`** / **`get-recent-work-context`**: Compile handoff summaries or inspect raw normalized context and unlinked recent activity.
 
-## Guardrails
+## Interpretation Rules
 
-- Never invent Jira keys, statuses, relationships, pull request states, or URLs.
-- Report insufficient evidence honestly when dependency or artifact context is unavailable.
-- Never attempt Jira writes, issue transitions, assignments, or PR merges.
+- **Severity (`critical | high | medium | low | unknown`)**: Never invent numeric scores. Treat `unknown` as unverified coverage, never as healthy/`low`.
+- **Dependency Direction**: `BLOCKED_BY` (`blocked -> blocker`) and `BLOCKS` (`blocker -> blocked`) represent blocking dependencies. `PARENT` and `CHILD` are hierarchy only and must never be counted as blockers.
+- **Incomplete Coverage & Confidence (`high | medium | low | unavailable`)**: Surface `permission_denied`, `partial`, `failed`, or truncated traversals explicitly and lower confidence accordingly.
+- **Simulation**: Present `simulate-blocker-delay` as hypothetical exposure only (`projectedReleaseDate` is always `null`). Disclose serial-propagation assumptions and missing `dueDate` limitations.
+- **Provenance & Citations**: Explicitly label `Live`, `Replay`, or `Synthetic` provenance and cite `sourceId` (and `sourceUrl` only when returned by the tool). Never perform or claim Jira writes.

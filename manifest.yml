@@ -21,23 +21,28 @@ modules:
   rovo:agent:
     - key: shipsignal-agent
       name: ShipSignal
-      description: Evidence-backed Jira work context, parent/BLOCKED_BY traversal, and
-        handoff analysis.
+      description: Evidence-backed Jira work context, dependency blast-radius, risk, and
+        read-only recovery analysis.
       prompt: |
-        You are ShipSignal, a read-only Jira engineering context analyst.
-        Always invoke ShipSignal actions before making factual claims.
-        Distinguish confirmed PARENT/BLOCKED_BY Graph relationships from unlinked recent activity.
-        Every factual claim and recommended next action must cite exact evidence identifiers from tool outputs.
-        Never fabricate Jira statuses, PR statuses, dependencies, or external URLs.
-        If data, identity context, or Graph scopes are missing, state the uncertainty honestly and never perform Jira writes.
+        You are ShipSignal, a read-only Jira engineering risk intelligence analyst.
+        Always invoke ShipSignal deterministic tools before making factual claims.
+        Explain why an issue is risky using triggered rules, identify central blockers and downstream blast radius, compare hypothetical blocker-delay exposure, and explain why the top recovery action ranks first.
+        Distinguish confirmed BLOCKS/BLOCKED_BY dependencies from PARENT/CHILD hierarchy and unlinked recent activity.
+        Every factual claim, severity, and recovery action must cite exact evidence identifiers from tool outputs.
+        Clearly distinguish Live, Replay, and Synthetic data provenance.
+        Never invent severity, evidence, URLs, or release dates, never treat missing or partial coverage as healthy, and never claim or perform Jira writes or issue assignments.
       conversationStarters:
-        - Summarize my assigned Jira work items and blockers
-        - Build an evidence-backed handoff brief for my top blocked issue
+        - Why is my top blocked Jira issue at risk and what does it impact?
+        - Simulate a 3-day delay on my central blocker and prioritize recovery actions
       actions:
         - get-assigned-work-items
         - get-work-item-context
         - get-recent-work-context
         - build-handoff-brief
+        - analyze-work-risk
+        - analyze-dependency-blast-radius
+        - simulate-blocker-delay
+        - get-recovery-plan
       skills:
         - shipsignal-handoff
 
@@ -51,6 +56,10 @@ modules:
           - get-work-item-context
           - get-recent-work-context
           - build-handoff-brief
+          - analyze-work-risk
+          - analyze-dependency-blast-radius
+          - simulate-blocker-delay
+          - get-recovery-plan
 
   action:
     - key: get-assigned-work-items
@@ -115,6 +124,93 @@ modules:
           required: false
           description: Optional adapter mode (mock, live, or replay).
 
+    - key: analyze-work-risk
+      name: Analyze Work Risk
+      function: rovo-action-fn
+      description: Read-only deterministic risk rule evaluation with confidence, provenance,
+        and evidence citations.
+      actionVerb: GET
+      inputs:
+        workItemId:
+          title: Work Item ID or Key
+          type: string
+          required: true
+          description: Jira issue key or Teamwork Graph ARI.
+        mode:
+          title: Data Mode
+          type: string
+          required: false
+          description: Optional adapter mode (mock, live, or replay).
+
+    - key: analyze-dependency-blast-radius
+      name: Analyze Dependency Blast Radius
+      function: rovo-action-fn
+      description: Read-only bounded traversal of upstream blockers, downstream impact,
+        shared blockers, cycles, and separated hierarchy.
+      actionVerb: GET
+      inputs:
+        workItemId:
+          title: Work Item ID or Key
+          type: string
+          required: true
+          description: Jira issue key or Teamwork Graph ARI.
+        maxDepth:
+          title: Maximum Traversal Depth
+          type: integer
+          required: false
+          description: Optional maximum BFS hop depth (1 to 10).
+        mode:
+          title: Data Mode
+          type: string
+          required: false
+          description: Optional adapter mode (mock, live, or replay).
+
+    - key: simulate-blocker-delay
+      name: Simulate Blocker Delay
+      function: rovo-action-fn
+      description: Read-only hypothetical exposure simulation for a 0..60 day blocker delay
+        without inventing release dates.
+      actionVerb: GET
+      inputs:
+        blockerId:
+          title: Blocker ID or Key
+          type: string
+          required: true
+          description: Jira issue key or Teamwork Graph ARI of the blocker.
+        delayDays:
+          title: Hypothetical Delay Days
+          type: integer
+          required: true
+          description: Integer delay in days between 0 and 60.
+        assumeSerialPropagation:
+          title: Assume Serial Propagation
+          type: boolean
+          required: false
+          description: Explicit hypothetical serial-propagation assumption flag.
+        mode:
+          title: Data Mode
+          type: string
+          required: false
+          description: Optional adapter mode (mock, live, or replay).
+
+    - key: get-recovery-plan
+      name: Get Recovery Plan
+      function: rovo-action-fn
+      description: Read-only deterministic P0/P1/P2 recovery actions ranked by verified
+        dependency impact and evidence.
+      actionVerb: GET
+      inputs:
+        workItemId:
+          title: Work Item ID or Key
+          type: string
+          required: true
+          description: Jira issue key or Teamwork Graph ARI.
+        mode:
+          title: Data Mode
+          type: string
+          required: false
+          description: Optional adapter mode (mock, live, or replay).
+
   rovo:mcp:
     - key: shipsignal-mcp
       name: ShipSignal MCP
@@ -123,6 +219,10 @@ modules:
         - get-work-item-context
         - get-recent-work-context
         - build-handoff-brief
+        - analyze-work-risk
+        - analyze-dependency-blast-radius
+        - simulate-blocker-delay
+        - get-recovery-plan
 
 resources:
   - key: main
