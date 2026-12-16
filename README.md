@@ -1,77 +1,75 @@
 # ShipSignal
 
-**Turn Jira work into an evidence-backed map of blockers, parent hierarchy, linked code, and the next action.**
+**Know what will break before your release does.**
 
-Built for **Atlassian Codegeist 2026** (*Apps for Software Teams*).
-
----
-
-## What ShipSignal Does
-
-- Displays Jira work items assigned to the active engineer.
-- Traverses actual `PARENT` and `BLOCKED_BY` relationships via Atlassian Teamwork Graph (and read-only Jira fallback when needed).
-- Discovers linked development artifacts (pull requests, commits, repositories) and keeps non-relational recent work separate.
-- Anchors every factual finding and recommended next action to explicit `EvidenceReference` records in the **Signature Evidence Rail**.
-
-## Target User
-
-Software engineers handing off, picking up, or unblocking Jira work, and engineering leads triaging sprint dependencies.
-
-## Architecture at a Glance
-
-- **Forge Custom UI (`jira:globalPage`):** React + TypeScript + Vite built to `static/shipsignal/dist/`.
-- **Forge Backend (`nodejs24.x`):** Shared `ShipSignalService` serving `@forge/resolver`, read-only Rovo `action` (`actionVerb: GET`), `rovo:agent`, `rovo:skill`, and `rovo:mcp`.
-- **Shared Zod Schemas (`src/shared/schemas/`):** Strict validation for `DataMode` (`mock | live | replay`), `AssignedWorkItem`, `WorkItemRelationship`, `DevelopmentArtifact`, `RecentWorkContext`, `EvidenceReference`, `HandoffBrief`, `GraphQueryTrace`, and `ApiError`.
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN.md](DESIGN.md) for full specifications.
+An evidence-backed **Engineering Risk Command Center** for Jira (`DETECT -> TRACE -> SIMULATE -> RECOMMEND -> EXPLAIN`), built for **Atlassian Codegeist 2026** (*Apps for Software Teams*).
 
 ---
 
-## Requirements
+## Core Capabilities
 
-- Node.js `>=20` (Note: `@forge/cli@16.1.0` requires `^22.23.4 || ^24.22.1 || >=26.12.1` for `forge` CLI execution)
-- npm (`npm.cmd` in Windows PowerShell when execution policy restricts `npm.ps1`)
-- No external API keys, external databases, or third-party AI provider keys are required.
+- **Risk Radar Overview:** Tracks bounded workspace scan coverage (`Scanned X/Y`), critical blockers, high-risk issues, shared bottlenecks, and explicit `Unverified / Unscanned` counts.
+- **Risk-Aware Work Queue:** Filters and sorts assigned Jira work by deterministic severity (`Critical`, `High`, `Medium`, `Low`, `Unverified`), downstream impact, status, and priority.
+- **Dependency Blast-Radius Canvas (`@xyflow/react`):** Traces multi-hop `BLOCKED_BY` / `BLOCKS` dependencies separately from non-blocking `PARENT` / `CHILD` hierarchy, flags shared blockers, breaks dependency cycles, and surfaces linked pull requests, commits, branches, and deployments.
+- **Three-Tab Risk Inspector (`@radix-ui/react-tabs`):**
+  - **Risk & Evidence:** Evaluates 8 deterministic rules (`DIRECT_BLOCKED_BY`, `DOWNSTREAM_BLAST_RADIUS`, `UNASSIGNED_BLOCKER`, `STALE_BLOCKER`, `OVERDUE_WORK`, `PR_WAITING_REVIEW`, `MISSING_DEPENDENCY_CONTEXT`, `INCOMPLETE_GRAPH_COVERAGE`) with clickable composite `EvidenceReference` citations (`sourceType::sourceId`) and `Live` / `Replay` / `Synthetic` provenance.
+  - **Scenario Simulator:** Models `0..60` day hypothetical blocker slip exposure with explicit assumptions and limitations (`projectedReleaseDate` is always `null`).
+  - **Recovery Plan:** Ranks read-only `P0` / `P1` / `P2` actions (`RESOLVE_CENTRAL_BLOCKER`, `REVIEW_BLOCKING_PR`, `REASSIGN_UNOWNED_BLOCKER`, `REQUEST_MISSING_DECISION`, `RECHECK_DOWNSTREAM_WORK`) with zero Jira writes.
+- **Rovo Agent, Skill, Actions & MCP:** Exposes 8 strictly read-only (`actionVerb: GET`) tools sharing the exact same deterministic intelligence engines (`src/shared/intelligence/`).
 
 ---
 
-## Local Installation & Verification
+## Technology Stack
+
+- **Platform:** Atlassian Forge (`nodejs24.x`, `jira:globalPage`, `rovo:agent`, `rovo:skill`, `action`, `rovo:mcp`)
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, `@xyflow/react`, Radix UI (`dialog`, `popover`, `tabs`, `tooltip`), TanStack Query, Motion, Lucide, `cmdk`, `sonner`
+- **Backend & Schemas:** `@forge/api`, `@forge/bridge`, `@forge/resolver`, Zod
+- **Zero External Dependencies:** No external database, no external AI API, and no Jira write scopes.
+
+---
+
+## Local Setup & Verification
 
 ```bash
 # Install pinned dependencies
 npm install
 
-# Validate and inspect synthetic Stage 0 fixture stubs
-npm run seed
+# Validate synthetic/recorded Stage 0 fixtures
 npm run validate:fixtures
 
-# Typecheck, format check, and build Custom UI into static/shipsignal/dist/
-npm run typecheck
+# Run formatting, tests (30 tests), typecheck, lint, and production Vite build
 npm run format:check
+npm run test
+npm run typecheck
+npm run lint
 npm run build
 
-# Start local Vite dev server using mock mode (no Forge auth required)
+# Validate Forge manifest offline and with Forge CLI
+npm run manifest:validate
+npm run forge:lint
+
+# Start local Vite dev server (Mock & Replay modes; no Forge auth required)
 npm run dev
 ```
 
----
-
-## Forge Development Setup & Deployment
-
-1. Authenticate Forge CLI with your Atlassian developer account: `npx forge login`
-2. Register the app ID in `manifest.yml`: `npx forge register`
-3. Validate manifest syntax:
-   - `npm run forge:lint` (on supported Node `^22.23.4 || ^24.22.1 || >=26.12.1`)
-   - `npm run manifest:validate` (offline `@forge/manifest` schema validator)
-4. Build and deploy to your Forge development environment:
-   - `npm run forge:deploy`
-   - `npx forge install`
-5. Tunnel local changes during active development:
-   - `npm run forge:tunnel`
+*(In Windows PowerShell, use `npm.cmd` and `forge.cmd` if script execution policy blocks `.ps1` shims.)*
 
 ---
 
-## Known Access Conditions for Teamwork Graph, Rovo & MCP
+## Forge Deployment & Jira Installation
 
-- **Teamwork Graph Preview API:** Granular `read:graph:*` scopes and external repository connectors depend on tenant configuration. Missing scopes return empty or partial results rather than hard errors; ShipSignal surfaces explicit uncertainty states.
-- **Rovo & Atlassian MCP:** External MCP client connections require Atlassian site-administrator activation. ShipSignal's primary workflow runs inside Jira (`jira:globalPage`) and in-product Rovo without requiring external MCP access.
+1. Authenticate Forge CLI: `forge login`
+2. Build Custom UI and deploy to development: `npm run forge:deploy` (or `npm.cmd run build` then `forge.cmd deploy -e development`)
+3. Install or upgrade on your Jira site: `forge install --site <your-site>.atlassian.net --product jira --environment development` (or `forge install --upgrade`)
+4. Tunnel during development: `npm run forge:tunnel`
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/EVALUATION.md](docs/EVALUATION.md), [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md), and [docs/RELEASE_READINESS.md](docs/RELEASE_READINESS.md) for detailed audits.
+
+---
+
+## Known Limitations
+
+- **Current Deployed Tenant State vs. Source:** The existing `shipsignaldev.atlassian.net` installation (`ca2a2019-007f-4fff-a65b-8156207bf941`) currently runs Stage 2 major version `2`; Stage 3A–3D/3C changes have not yet been deployed to Jira.
+- **Teamwork Graph & External MCP:** Teamwork Graph is a Preview API whose fields/scopes vary by tenant; external MCP clients require site-administrator enablement.
+- **Simulation Scope:** Scenario simulation models dependency exposure only and never fabricates release dates (`projectedReleaseDate: null`).
+- **License:** No open-source `LICENSE` file has been added to the repository root yet.
