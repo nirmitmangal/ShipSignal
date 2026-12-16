@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 
 interface AppShellProps {
   header: React.ReactNode;
+  overviewStrip?: React.ReactNode;
   workRail: React.ReactNode;
   canvas: React.ReactNode;
   evidenceRail: React.ReactNode;
@@ -14,6 +15,7 @@ interface AppShellProps {
 
 export const AppShell: React.FC<AppShellProps> = ({
   header,
+  overviewStrip,
   workRail,
   canvas,
   evidenceRail,
@@ -69,7 +71,8 @@ export const AppShell: React.FC<AppShellProps> = ({
         aria-label="Relationship canvas workspace"
         className="relative flex min-w-0 flex-1 flex-col bg-[#F7F8F9]"
       >
-        {canvas}
+        {overviewStrip}
+        <div className="relative min-h-0 flex-1">{canvas}</div>
       </main>
 
       {/* Desktop Right Evidence Rail (352px, within 340–360px spec) */}

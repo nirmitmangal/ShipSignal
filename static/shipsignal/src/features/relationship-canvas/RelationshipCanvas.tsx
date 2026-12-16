@@ -9,7 +9,13 @@ import {
   useReactFlow,
 } from '@xyflow/react';
 import { motion } from 'motion/react';
-import { GitBranch, Info, X } from 'lucide-react';
+import { AlertTriangle, GitBranch, Info, RefreshCw, X } from 'lucide-react';
+import {
+  DependencyGraph,
+  DependencyTraversalResult,
+  EvidenceRegistry,
+  getStableItemId,
+} from '@shared/intelligence';
 import { EvidenceReference, WorkItemContext } from '@shared/schemas';
 import { EmptyState } from '../../components/EmptyState';
 import { ErrorState } from '../../components/ErrorState';
@@ -21,6 +27,9 @@ import { WorkItemFlowNode, WorkItemNode, WorkItemNodeVariant } from './WorkItemN
 
 interface RelationshipCanvasProps {
   context?: WorkItemContext;
+  graph?: DependencyGraph;
+  traversal?: DependencyTraversalResult;
+  registry?: EvidenceRegistry;
   isLoading: boolean;
   error?: { code: string; message: string; retryable?: boolean };
   focusRequestCounter: number;
@@ -28,6 +37,8 @@ interface RelationshipCanvasProps {
   onResetScenario?: () => void;
   resetLabel?: string;
   onHighlightEvidence?: (sourceId: string) => void;
+  onSelectBlockerForSimulation?: (keyOrId: string) => void;
+  onSelectIssue?: (keyOrId: string) => void;
 }
 
 type ShipSignalNode = WorkItemFlowNode | DevelopmentArtifactFlowNode;
@@ -49,11 +60,13 @@ const EDGE_TYPES = {
   relationship: RelationshipEdge,
 };
 
-const SELECTED_POS = { x: 240, y: 200 };
-const WORK_ITEM_WIDTH = 276;
+const SELECTED_POS = { x: 280, y: 210 };
 
 const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
   context,
+  graph,
+  traversal,
+  registry,
   isLoading,
   error,
   focusRequestCounter,
@@ -61,6 +74,8 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
   onResetScenario,
   resetLabel,
   onHighlightEvidence,
+  onSelectBlockerForSimulation,
+  onSelectIssue,
 }) => {
   const { fitView, setCenter } = useReactFlow();
   const canvasContainerRef = useRef<HTMLDivElement | null>(null);
@@ -71,7 +86,7 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
     edgeId: string | null;
   } | null>(null);
 
-  const selectedIssueId = context?.workItem.id ?? context?.workItem.key ?? 'selected';
+  const selectedIssueId = context ? getStableItemId(context.workItem) : 'selected';
   const activeInspection =
     inspectionState && inspectionState.issueId === selectedIssueId ? inspectionState : null;
   const inspected = activeInspection?.item ?? null;
@@ -102,40 +117,47 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
 
     const builtNodes: ShipSignalNode[] = [];
     const builtEdges: ShipSignalEdge[] = [];
+    const addedNodeIds = new Set<string>();
 
-    const parentRel = context.relationships.find(
+    const downstreamCountFor = (id: string) => (graph?.downstreamByBlocker[id] ?? []).length;
+
+    // 1. Selected Work Item (center)
+    addedNodeIds.add(selectedIssueId);
+    builtNodes.push({
+      id: selectedIssueId,
+      type: 'workItem',
+      position: SELECTED_POS,
+      data: {
+        item: context.workItem,
+        variant: 'selected' as WorkItemNodeVariant,
+        isInspected: inspectedNodeId === selectedIssueId,
+        sharedBlockerCount: downstreamCountFor(selectedIssueId),
+      },
+    });
+
+    // 2. Hierarchy Context ONLY (PARENT above, CHILD below-left) — strictly separate from blockers
+    const parentRels = context.relationships.filter(
       (rel) => rel.kind === 'PARENT' && rel.toId === context.workItem.id,
     );
-    const parentItem = parentRel
-      ? context.relatedItems.find((item) => item.id === parentRel.fromId)
-      : undefined;
-
-    const blockerRels = context.relationships.filter((rel) => rel.kind === 'BLOCKED_BY');
-    const blockerEntries = blockerRels
-      .map((rel) => ({
-        rel,
-        item: context.relatedItems.find((item) => item.id === rel.toId),
-      }))
-      .filter(
-        (
-          entry,
-        ): entry is { rel: (typeof blockerRels)[number]; item: NonNullable<typeof entry.item> } =>
-          Boolean(entry.item),
-      );
-
-    if (parentRel && parentItem) {
-      const parentId = parentItem.id ?? parentItem.key ?? 'parent';
-      builtNodes.push({
-        id: parentId,
-        type: 'workItem',
-        position: { x: SELECTED_POS.x, y: 12 },
-        data: {
-          item: parentItem,
-          variant: 'parent' as WorkItemNodeVariant,
-          isInspected: inspectedNodeId === parentId,
-        },
-      });
-
+    parentRels.forEach((parentRel, idx) => {
+      const parentItem =
+        context.relatedItems.find((item) => item.id === parentRel.fromId) ??
+        graph?.nodesById[parentRel.fromId];
+      if (!parentItem) return;
+      const parentId = getStableItemId(parentItem);
+      if (!addedNodeIds.has(parentId)) {
+        addedNodeIds.add(parentId);
+        builtNodes.push({
+          id: parentId,
+          type: 'workItem',
+          position: { x: SELECTED_POS.x + idx * 300, y: 12 },
+          data: {
+            item: parentItem,
+            variant: 'parent' as WorkItemNodeVariant,
+            isInspected: inspectedNodeId === parentId,
+          },
+        });
+      }
       const edgeId = `edge-parent-${parentId}`;
       builtEdges.push({
         id: edgeId,
@@ -145,76 +167,214 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
         markerEnd: { type: MarkerType.ArrowClosed, color: '#626F86', width: 16, height: 16 },
         data: {
           category: 'PARENT',
-          label: 'PARENT',
-          explanation: `${parentItem.key ?? parentId} is the parent item containing ${context.workItem.key ?? selectedIssueId}.`,
+          label: 'PARENT · Hierarchy',
+          explanation: `${parentItem.key ?? parentId} is the parent hierarchy item containing ${context.workItem.key ?? selectedIssueId} (non-blocking).`,
           evidence: parentRel.evidence,
           isInspected: inspectedEdgeId === edgeId,
           onInspectEdge: handleInspectEdge,
         },
       });
-    }
-
-    builtNodes.push({
-      id: selectedIssueId,
-      type: 'workItem',
-      position: SELECTED_POS,
-      data: {
-        item: context.workItem,
-        variant: 'selected' as WorkItemNodeVariant,
-        isInspected: inspectedNodeId === selectedIssueId,
-      },
     });
 
-    const blockerSpread = 324;
-    const blockerStartX = SELECTED_POS.x - ((blockerEntries.length - 1) * blockerSpread) / 2;
-    let blockerMaxRight = SELECTED_POS.x + WORK_ITEM_WIDTH;
-
-    blockerEntries.forEach(({ rel, item }, index) => {
-      const blockerId = item.id ?? item.key ?? `blocker-${index}`;
-      const blockerX = blockerStartX + index * blockerSpread;
-      blockerMaxRight = Math.max(blockerMaxRight, blockerX + WORK_ITEM_WIDTH);
-      builtNodes.push({
-        id: blockerId,
-        type: 'workItem',
-        position: { x: blockerX, y: 410 },
-        data: {
-          item,
-          variant: 'blocker' as WorkItemNodeVariant,
-          isInspected: inspectedNodeId === blockerId,
-        },
-      });
-
-      const edgeId = `edge-blocked-${blockerId}`;
+    const childRels = context.relationships.filter(
+      (rel) => rel.kind === 'CHILD' && rel.fromId === context.workItem.id,
+    );
+    childRels.forEach((childRel, idx) => {
+      const childItem =
+        context.relatedItems.find((item) => item.id === childRel.toId) ??
+        graph?.nodesById[childRel.toId];
+      if (!childItem) return;
+      const childId = getStableItemId(childItem);
+      if (!addedNodeIds.has(childId)) {
+        addedNodeIds.add(childId);
+        builtNodes.push({
+          id: childId,
+          type: 'workItem',
+          position: { x: SELECTED_POS.x - 320, y: 12 + idx * 175 },
+          data: {
+            item: childItem,
+            variant: 'child' as WorkItemNodeVariant,
+            isInspected: inspectedNodeId === childId,
+          },
+        });
+      }
+      const edgeId = `edge-child-${childId}`;
       builtEdges.push({
         id: edgeId,
         source: selectedIssueId,
-        target: blockerId,
+        target: childId,
         type: 'relationship',
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#C9372C', width: 18, height: 18 },
+        markerEnd: { type: MarkerType.ArrowClosed, color: '#626F86', width: 16, height: 16 },
         data: {
-          category: 'BLOCKED_BY',
-          label: 'BLOCKED_BY',
-          explanation: `${context.workItem.key ?? selectedIssueId} is blocked by ${item.key ?? blockerId} ("${item.summary}").`,
-          evidence: rel.evidence,
+          category: 'CHILD',
+          label: 'CHILD · Hierarchy',
+          explanation: `${childItem.key ?? childId} is a child subtask of ${context.workItem.key ?? selectedIssueId} (non-blocking).`,
+          evidence: childRel.evidence,
           isInspected: inspectedEdgeId === edgeId,
           onInspectEdge: handleInspectEdge,
         },
       });
     });
 
-    const artifactX = Math.max(SELECTED_POS.x + 490, blockerMaxRight + 165);
-    const artifactStepY = 160;
-    const artifactStartY = Math.max(
-      12,
-      SELECTED_POS.y - ((context.artifacts.length - 1) * artifactStepY) / 2,
-    );
+    // 3. Upstream Blockers (left, multi-hop BFS when traversal available)
+    const upstreamHops = traversal?.upstreamBlockers ?? [];
+    if (upstreamHops.length > 0) {
+      const byHop = new Map<number, typeof upstreamHops>();
+      for (const h of upstreamHops) {
+        const list = byHop.get(h.hop) ?? [];
+        list.push(h);
+        byHop.set(h.hop, list);
+      }
+
+      for (const [hop, hopNodes] of byHop.entries()) {
+        const startY = SELECTED_POS.y - ((hopNodes.length - 1) * 185) / 2;
+        hopNodes.forEach((hopNode, idx) => {
+          if (!addedNodeIds.has(hopNode.itemId)) {
+            addedNodeIds.add(hopNode.itemId);
+            builtNodes.push({
+              id: hopNode.itemId,
+              type: 'workItem',
+              position: { x: SELECTED_POS.x - hop * 340, y: startY + idx * 185 },
+              data: {
+                item: hopNode.item,
+                variant: 'blocker' as WorkItemNodeVariant,
+                isInspected: inspectedNodeId === hopNode.itemId,
+                sharedBlockerCount: downstreamCountFor(hopNode.itemId),
+                hop: hopNode.hop,
+              },
+            });
+          }
+
+          const parentInPath =
+            hopNode.path.length >= 2 ? hopNode.path[hopNode.path.length - 2] : selectedIssueId;
+          const evId = hopNode.edgeEvidenceIds[0];
+          const evRef = (evId && registry?.byId[evId]?.reference) || hopNode.item.source;
+          const edgeId = `edge-blocked-${parentInPath}-${hopNode.itemId}`;
+          if (!builtEdges.some((e) => e.id === edgeId)) {
+            builtEdges.push({
+              id: edgeId,
+              source: parentInPath,
+              target: hopNode.itemId,
+              type: 'relationship',
+              markerEnd: { type: MarkerType.ArrowClosed, color: '#C9372C', width: 18, height: 18 },
+              data: {
+                category: 'BLOCKED_BY',
+                label: hop > 1 ? `BLOCKED_BY (H${hop})` : 'BLOCKED_BY',
+                explanation: `${hopNode.item.key ?? hopNode.itemId} blocks ${parentInPath === selectedIssueId ? (context.workItem.key ?? selectedIssueId) : parentInPath}.`,
+                evidence: evRef,
+                isInspected: inspectedEdgeId === edgeId,
+                onInspectEdge: handleInspectEdge,
+              },
+            });
+          }
+        });
+      }
+    } else {
+      // Fallback to direct context BLOCKED_BY if traversal not yet built
+      const blockerRels = context.relationships.filter((rel) => rel.kind === 'BLOCKED_BY');
+      blockerRels.forEach((rel, idx) => {
+        const item = context.relatedItems.find((i) => i.id === rel.toId);
+        if (!item) return;
+        const blockerId = getStableItemId(item);
+        if (!addedNodeIds.has(blockerId)) {
+          addedNodeIds.add(blockerId);
+          builtNodes.push({
+            id: blockerId,
+            type: 'workItem',
+            position: { x: SELECTED_POS.x - 340, y: SELECTED_POS.y + idx * 185 },
+            data: {
+              item,
+              variant: 'blocker' as WorkItemNodeVariant,
+              isInspected: inspectedNodeId === blockerId,
+              sharedBlockerCount: downstreamCountFor(blockerId),
+            },
+          });
+        }
+        const edgeId = `edge-blocked-${blockerId}`;
+        builtEdges.push({
+          id: edgeId,
+          source: selectedIssueId,
+          target: blockerId,
+          type: 'relationship',
+          markerEnd: { type: MarkerType.ArrowClosed, color: '#C9372C', width: 18, height: 18 },
+          data: {
+            category: 'BLOCKED_BY',
+            label: 'BLOCKED_BY',
+            explanation: `${context.workItem.key ?? selectedIssueId} is blocked by ${item.key ?? blockerId} ("${item.summary}").`,
+            evidence: rel.evidence,
+            isInspected: inspectedEdgeId === edgeId,
+            onInspectEdge: handleInspectEdge,
+          },
+        });
+      });
+    }
+
+    // 4. Downstream Blast Radius (right, multi-hop BFS)
+    const downstreamHops = traversal?.downstreamImpacted ?? [];
+    if (downstreamHops.length > 0) {
+      const byHop = new Map<number, typeof downstreamHops>();
+      for (const h of downstreamHops) {
+        const list = byHop.get(h.hop) ?? [];
+        list.push(h);
+        byHop.set(h.hop, list);
+      }
+
+      for (const [hop, hopNodes] of byHop.entries()) {
+        const startY = SELECTED_POS.y - ((hopNodes.length - 1) * 185) / 2;
+        hopNodes.forEach((hopNode, idx) => {
+          if (!addedNodeIds.has(hopNode.itemId)) {
+            addedNodeIds.add(hopNode.itemId);
+            builtNodes.push({
+              id: hopNode.itemId,
+              type: 'workItem',
+              position: { x: SELECTED_POS.x + hop * 350, y: startY + idx * 185 },
+              data: {
+                item: hopNode.item,
+                variant: 'downstream' as WorkItemNodeVariant,
+                isInspected: inspectedNodeId === hopNode.itemId,
+                hop: hopNode.hop,
+              },
+            });
+          }
+
+          const parentInPath =
+            hopNode.path.length >= 2 ? hopNode.path[hopNode.path.length - 2] : selectedIssueId;
+          const evId = hopNode.edgeEvidenceIds[0];
+          const evRef = (evId && registry?.byId[evId]?.reference) || hopNode.item.source;
+          const edgeId = `edge-blocks-${parentInPath}-${hopNode.itemId}`;
+          if (!builtEdges.some((e) => e.id === edgeId)) {
+            builtEdges.push({
+              id: edgeId,
+              source: parentInPath,
+              sourceHandle: 'side-source',
+              target: hopNode.itemId,
+              targetHandle: 'left-target',
+              type: 'relationship',
+              markerEnd: { type: MarkerType.ArrowClosed, color: '#B45309', width: 18, height: 18 },
+              data: {
+                category: 'BLOCKS',
+                label: hop > 1 ? `BLOCKS (H${hop})` : 'BLOCKS',
+                explanation: `${parentInPath === selectedIssueId ? (context.workItem.key ?? selectedIssueId) : parentInPath} blocks downstream item ${hopNode.item.key ?? hopNode.itemId} ("${hopNode.item.summary}").`,
+                evidence: evRef,
+                isInspected: inspectedEdgeId === edgeId,
+                onInspectEdge: handleInspectEdge,
+              },
+            });
+          }
+        });
+      }
+    }
+
+    // 5. Linked Development Artifacts (below selected issue)
+    const artStepX = 290;
+    const artStartX = SELECTED_POS.x - ((context.artifacts.length - 1) * artStepX) / 2;
 
     context.artifacts.forEach((artifact, index) => {
       const artId = artifact.id;
       builtNodes.push({
         id: artId,
         type: 'artifact',
-        position: { x: artifactX, y: artifactStartY + index * artifactStepY },
+        position: { x: artStartX + index * artStepX, y: 445 },
         data: {
           artifact,
           isInspected: inspectedNodeId === artId,
@@ -225,7 +385,6 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
       builtEdges.push({
         id: edgeId,
         source: selectedIssueId,
-        sourceHandle: 'side-source',
         target: artId,
         type: 'relationship',
         markerEnd: { type: MarkerType.ArrowClosed, color: '#0C66E4', width: 16, height: 16 },
@@ -241,16 +400,39 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
     });
 
     return { nodes: builtNodes, edges: builtEdges };
-  }, [context, handleInspectEdge, inspectedEdgeId, inspectedNodeId, selectedIssueId]);
+  }, [
+    context,
+    graph,
+    handleInspectEdge,
+    inspectedEdgeId,
+    inspectedNodeId,
+    registry,
+    selectedIssueId,
+    traversal,
+  ]);
 
   const handleCenterSelected = useCallback(() => {
     setCenter(SELECTED_POS.x + 138, SELECTED_POS.y + 82, { zoom: 1, duration: 220 });
   }, [setCenter]);
 
+  const handleShowBlastRadius = useCallback(() => {
+    fitView({ padding: 0.22, duration: 220 });
+  }, [fitView]);
+
+  const handleResetView = useCallback(() => {
+    setInspectionState(null);
+    fitView({ padding: 0.22, duration: 220 });
+  }, [fitView]);
+
+  const topBlocker = traversal?.upstreamBlockers[0]?.item;
+  const topBlockerKeyOrId = topBlocker
+    ? (topBlocker.key ?? getStableItemId(topBlocker))
+    : undefined;
+
   useEffect(() => {
     if (!context) return;
     const timer = window.setTimeout(() => {
-      fitView({ padding: 0.24, duration: 220 });
+      fitView({ padding: 0.22, duration: 220 });
     }, 30);
     return () => window.clearTimeout(timer);
   }, [context, fitView]);
@@ -264,7 +446,7 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
     const scheduleFit = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        fitView({ padding: 0.24, duration: 150 });
+        fitView({ padding: 0.22, duration: 150 });
       }, 90);
     };
 
@@ -320,7 +502,8 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
         return;
       }
 
-      const workData = (node as WorkItemFlowNode).data.item;
+      const workNode = node as WorkItemFlowNode;
+      const workData = workNode.data.item;
       setInspectionState({
         issueId: selectedIssueId,
         edgeId: null,
@@ -334,8 +517,12 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
         },
       });
       onHighlightEvidence?.(workData.source.sourceId);
+
+      if (workNode.data.variant === 'blocker') {
+        onSelectBlockerForSimulation?.(workData.key ?? getStableItemId(workData));
+      }
     },
-    [context, onHighlightEvidence, selectedIssueId],
+    [context, onHighlightEvidence, onSelectBlockerForSimulation, selectedIssueId],
   );
 
   if (isLoading) {
@@ -360,19 +547,24 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
       <div className="flex h-full items-center justify-center p-6">
         <EmptyState
           title="No assigned work items found."
-          description="Select an assigned Jira issue from the work rail to inspect its dependency chain and linked artifacts."
+          description="Select an assigned Jira issue from the work rail to inspect its dependency blast radius and linked artifacts."
         />
       </div>
     );
   }
 
-  const noDependencies = context.relationships.length === 0;
+  const noDependencies =
+    (traversal?.upstreamBlockers.length ?? 0) === 0 &&
+    (traversal?.downstreamImpacted.length ?? 0) === 0 &&
+    !context.relationships.some((r) => r.kind === 'BLOCKED_BY' || r.kind === 'BLOCKS');
   const noArtifacts = context.artifacts.length === 0;
+  const hasCycles = (traversal?.cyclesDetected.length ?? 0) > 0;
+  const isTruncated = Boolean(traversal?.truncated);
 
   return (
     <div className="relative flex h-full w-full flex-col">
       {/* Canvas Subheader */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE1E6] bg-white px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE1E6] bg-white px-4 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <GitBranch className="h-4 w-4 shrink-0 text-[#0C66E4]" aria-hidden="true" />
           <span className="font-mono-tech shrink-0 text-[13px] font-bold text-[#172B4D]">
@@ -383,16 +575,50 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
           </span>
         </div>
 
-        <CanvasControls onCenterSelected={handleCenterSelected} />
+        <CanvasControls
+          onCenterSelected={handleCenterSelected}
+          onInvestigateBlocker={
+            topBlockerKeyOrId && onSelectIssue ? () => onSelectIssue(topBlockerKeyOrId) : undefined
+          }
+          onShowBlastRadius={handleShowBlastRadius}
+          onResetView={handleResetView}
+          hasUpstreamBlocker={Boolean(topBlockerKeyOrId)}
+          hasDownstream={(traversal?.downstreamImpacted.length ?? 0) > 0}
+        />
       </div>
 
-      {/* Explicit Empty Dependency / Artifact Notices when relationships or artifacts are absent */}
-      {(noDependencies || noArtifacts) && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#DFE1E6] bg-[#F1F2F4] px-4 py-1.5 text-[11px] text-[#44546F]">
-          <Info className="h-3.5 w-3.5 shrink-0 text-[#626F86]" aria-hidden="true" />
-          {noDependencies && <span>No linked dependencies found.</span>}
-          {noDependencies && noArtifacts && <span aria-hidden="true">·</span>}
-          {noArtifacts && <span>No linked development artifacts available.</span>}
+      {/* Explicit Cycle, Truncation, Empty Dependency, or Artifact Notices */}
+      {(hasCycles || isTruncated || noDependencies || noArtifacts) && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[#DFE1E6] bg-[#F1F2F4] px-4 py-1.5 text-[11px] text-[#44546F]">
+          {hasCycles && (
+            <span
+              data-testid="canvas-cycle-indicator"
+              className="inline-flex items-center gap-1 font-semibold text-[#9E3E00]"
+            >
+              <RefreshCw className="h-3 w-3" aria-hidden="true" />
+              <span>
+                Cycle detected ({traversal!.cyclesDetected.length} circular edge
+                {traversal!.cyclesDetected.length === 1 ? '' : 's'} broken)
+              </span>
+            </span>
+          )}
+          {isTruncated && (
+            <span
+              data-testid="canvas-truncation-indicator"
+              className="inline-flex items-center gap-1 font-semibold text-[#AE2E24]"
+            >
+              <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+              <span>Traversal bounded ({traversal!.truncationReasons.join(', ')})</span>
+            </span>
+          )}
+          {(noDependencies || noArtifacts) && (
+            <span className="inline-flex items-center gap-1.5">
+              <Info className="h-3.5 w-3.5 shrink-0 text-[#626F86]" aria-hidden="true" />
+              {noDependencies && <span>No linked blocking dependencies found.</span>}
+              {noDependencies && noArtifacts && <span aria-hidden="true">·</span>}
+              {noArtifacts && <span>No linked development artifacts available.</span>}
+            </span>
+          )}
         </div>
       )}
 
@@ -414,7 +640,7 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
           onNodeClick={handleNodeClick}
           onPaneClick={() => setInspectionState(null)}
           fitView
-          minZoom={0.45}
+          minZoom={0.4}
           maxZoom={1.7}
           nodesDraggable={false}
           nodesConnectable={false}
@@ -430,7 +656,7 @@ const RelationshipCanvasInner: React.FC<RelationshipCanvasProps> = ({
         </ReactFlow>
       </motion.div>
 
-      {/* Docked Graph Inspection Strip (unobstructed below graph) */}
+      {/* Docked Graph Inspection Strip */}
       {inspected && (
         <div
           role="region"

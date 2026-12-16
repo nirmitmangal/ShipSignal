@@ -1,15 +1,17 @@
 import React from 'react';
 import { Handle, Node, NodeProps, Position } from '@xyflow/react';
-import { AlertTriangle, CornerDownRight, Layers, User } from 'lucide-react';
+import { AlertTriangle, CornerDownRight, GitFork, Layers, User } from 'lucide-react';
 import { AssignedWorkItem } from '@shared/schemas';
 import { getJiraStatusStyle, getPriorityStyle } from '../../lib/format/status';
 
-export type WorkItemNodeVariant = 'selected' | 'parent' | 'blocker';
+export type WorkItemNodeVariant = 'selected' | 'parent' | 'child' | 'blocker' | 'downstream';
 
 export interface WorkItemNodeData extends Record<string, unknown> {
   item: AssignedWorkItem;
   variant: WorkItemNodeVariant;
   isInspected: boolean;
+  sharedBlockerCount?: number;
+  hop?: number;
 }
 
 export type WorkItemFlowNode = Node<WorkItemNodeData, 'workItem'>;
@@ -32,23 +34,37 @@ const VARIANT_META: Record<
     shadow: '0 8px 20px rgba(9, 30, 66, 0.10)',
   },
   parent: {
-    eyebrow: 'Parent Work Item',
+    eyebrow: 'Parent (Hierarchy)',
+    headerBg: '#F1F2F4',
+    headerInk: '#44546F',
+    border: '#B3B9C4',
+    shadow: '0 2px 6px rgba(9, 30, 66, 0.05)',
+  },
+  child: {
+    eyebrow: 'Child (Hierarchy)',
     headerBg: '#F1F2F4',
     headerInk: '#44546F',
     border: '#B3B9C4',
     shadow: '0 2px 6px rgba(9, 30, 66, 0.05)',
   },
   blocker: {
-    eyebrow: 'Blocking Dependency',
+    eyebrow: 'Upstream Blocker',
     headerBg: '#FFECEB',
     headerInk: '#C9372C',
     border: '#E27D75',
     shadow: '0 4px 12px rgba(201, 55, 44, 0.08)',
   },
+  downstream: {
+    eyebrow: 'Downstream Impact',
+    headerBg: '#FFF3EB',
+    headerInk: '#9E3E00',
+    border: '#F1A16D',
+    shadow: '0 4px 12px rgba(158, 62, 0, 0.07)',
+  },
 };
 
 export const WorkItemNode: React.FC<NodeProps<WorkItemFlowNode>> = ({ data }) => {
-  const { item, variant, isInspected } = data;
+  const { item, variant, isInspected, sharedBlockerCount, hop } = data;
   const meta = VARIANT_META[variant];
   const statusStyle = getJiraStatusStyle(item.status);
   const priorityStyle = getPriorityStyle(item.priority);
@@ -69,6 +85,12 @@ export const WorkItemNode: React.FC<NodeProps<WorkItemFlowNode>> = ({ data }) =>
         position={Position.Top}
         className="!h-2 !w-2 !border !border-white !bg-[#8590A2]"
       />
+      <Handle
+        id="left-target"
+        type="target"
+        position={Position.Left}
+        className="!h-2 !w-2 !border !border-white !bg-[#8590A2]"
+      />
 
       <div
         className="flex items-center justify-between border-b border-[#DFE1E6] px-3 py-1.5"
@@ -77,7 +99,9 @@ export const WorkItemNode: React.FC<NodeProps<WorkItemFlowNode>> = ({ data }) =>
         <div className="flex items-center gap-1.5">
           {variant === 'blocker' ? (
             <AlertTriangle className="h-3.5 w-3.5 text-[#C9372C]" aria-hidden="true" />
-          ) : variant === 'parent' ? (
+          ) : variant === 'downstream' ? (
+            <GitFork className="h-3.5 w-3.5 text-[#9E3E00]" aria-hidden="true" />
+          ) : variant === 'parent' || variant === 'child' ? (
             <CornerDownRight className="h-3.5 w-3.5 text-[#44546F]" aria-hidden="true" />
           ) : (
             <Layers className="h-3.5 w-3.5 text-[#0055CC]" aria-hidden="true" />
@@ -122,6 +146,18 @@ export const WorkItemNode: React.FC<NodeProps<WorkItemFlowNode>> = ({ data }) =>
               {priorityStyle.label}
             </span>
           )}
+
+          {typeof sharedBlockerCount === 'number' && sharedBlockerCount >= 2 && (
+            <span className="rounded-[4px] border border-[#FFD5D2] bg-[#FFECEB] px-1.5 py-0.5 text-[10px] font-semibold text-[#AE2E24]">
+              Shared Blocker · {sharedBlockerCount}
+            </span>
+          )}
+
+          {typeof hop === 'number' && hop >= 2 && (
+            <span className="font-mono-tech rounded-[4px] border border-[#DFE1E6] bg-[#F1F2F4] px-1.5 py-0.5 text-[10px] font-semibold text-[#44546F]">
+              Hop {hop}
+            </span>
+          )}
         </div>
 
         <div className="mt-2.5 flex items-center justify-between border-t border-[#F1F2F4] pt-2 text-[11px] text-[#626F86]">
@@ -133,7 +169,7 @@ export const WorkItemNode: React.FC<NodeProps<WorkItemFlowNode>> = ({ data }) =>
             {item.source.sourceType === 'recorded_replay'
               ? 'Replayed'
               : item.synthetic === true || item.source.sourceType === 'synthetic_mock'
-                ? 'Simulated'
+                ? 'Synthetic'
                 : 'Live Jira'}
           </span>
         </div>

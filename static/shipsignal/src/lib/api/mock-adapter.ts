@@ -16,6 +16,7 @@ import extendedContextsJson from '@fixtures/mock/extended-contexts.json';
 import missingArtifactsJson from '@fixtures/mock/missing-artifacts.json';
 import permissionDeniedJson from '@fixtures/mock/permission-denied.json';
 import recentContextJson from '@fixtures/mock/recent-context.json';
+import riskScenariosJson from '@fixtures/mock/risk-scenarios.json';
 import temporaryGraphFailureJson from '@fixtures/mock/temporary-graph-failure.json';
 import workContextFullJson from '@fixtures/mock/work-context-full.json';
 import { compileMockHandoffBrief } from '../brief/compile-brief';
@@ -38,6 +39,7 @@ export class MockAdapterError extends Error {
 }
 
 const CONTEXT_MAP: Record<string, unknown> = {
+  ...(riskScenariosJson.contextsByKey as Record<string, unknown>),
   'PAY-42': workContextFullJson,
   'PAY-51': emptyDependenciesJson,
   'PAY-63': missingArtifactsJson,

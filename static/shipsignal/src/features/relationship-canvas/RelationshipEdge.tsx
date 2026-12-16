@@ -2,7 +2,8 @@ import React from 'react';
 import { BaseEdge, Edge, EdgeLabelRenderer, EdgeProps, getSmoothStepPath } from '@xyflow/react';
 import { EvidenceReference } from '@shared/schemas';
 
-export type RelationshipEdgeCategory = 'BLOCKED_BY' | 'PARENT' | 'LINKED_ARTIFACT';
+export type RelationshipEdgeCategory =
+  'BLOCKED_BY' | 'BLOCKS' | 'PARENT' | 'CHILD' | 'LINKED_ARTIFACT';
 
 export interface RelationshipEdgeData extends Record<string, unknown> {
   category: RelationshipEdgeCategory;
@@ -42,11 +43,20 @@ export const RelationshipEdge: React.FC<EdgeProps<ShipSignalEdge>> = ({
   });
 
   const category = data?.category ?? 'PARENT';
-  const isBlocked = category === 'BLOCKED_BY';
+  const isBlockedBy = category === 'BLOCKED_BY';
+  const isBlocks = category === 'BLOCKS';
+  const isDependency = isBlockedBy || isBlocks;
   const isArtifact = category === 'LINKED_ARTIFACT';
+  const isHierarchy = category === 'PARENT' || category === 'CHILD';
   const isInspected = Boolean(data?.isInspected);
 
-  const strokeColor = isBlocked ? '#C9372C' : isArtifact ? '#0C66E4' : '#626F86';
+  const strokeColor = isBlockedBy
+    ? '#C9372C'
+    : isBlocks
+      ? '#B45309'
+      : isArtifact
+        ? '#0C66E4'
+        : '#626F86';
 
   return (
     <>
@@ -56,8 +66,8 @@ export const RelationshipEdge: React.FC<EdgeProps<ShipSignalEdge>> = ({
         markerEnd={markerEnd}
         style={{
           stroke: strokeColor,
-          strokeWidth: isBlocked || isInspected ? 2.25 : 1.5,
-          strokeDasharray: isArtifact ? '5 4' : undefined,
+          strokeWidth: isDependency || isInspected ? 2.25 : 1.5,
+          strokeDasharray: isHierarchy ? '4 4' : isArtifact ? '5 4' : undefined,
         }}
       />
 
@@ -82,11 +92,13 @@ export const RelationshipEdge: React.FC<EdgeProps<ShipSignalEdge>> = ({
                 });
               }}
               className={`font-mono-tech rounded-[4px] border px-2 py-0.5 text-[10px] font-bold tracking-wide transition-transform hover:scale-[1.03] ${
-                isBlocked
+                isBlockedBy
                   ? 'border-[#FFD5D2] bg-[#FFECEB] text-[#C9372C]'
-                  : isArtifact
-                    ? 'border-[#CCE0FF] bg-[#E9F2FF] text-[#0055CC]'
-                    : 'border-[#DFE1E6] bg-white text-[#44546F]'
+                  : isBlocks
+                    ? 'border-[#FEDEC8] bg-[#FFF3EB] text-[#9E3E00]'
+                    : isArtifact
+                      ? 'border-[#CCE0FF] bg-[#E9F2FF] text-[#0055CC]'
+                      : 'border-[#DFE1E6] bg-white text-[#44546F]'
               } ${isInspected ? 'ring-2 ring-[#0C66E4]' : ''}`}
               title="Click to inspect relationship evidence"
             >

@@ -6,12 +6,19 @@ import { DataMode, WorkItemContext } from '@shared/schemas';
 import { AppHeader } from '../components/AppHeader';
 import { AppShell } from '../components/AppShell';
 import { CommandPalette } from '../components/CommandPalette';
+import { RiskOverviewStrip } from '../components/RiskOverviewStrip';
 import { ShortcutHelp } from '../components/ShortcutHelp';
 import { ToastProvider } from '../components/ToastProvider';
 import { EvidenceRail } from '../features/evidence-rail/EvidenceRail';
 import { RelationshipCanvas } from '../features/relationship-canvas/RelationshipCanvas';
 import { WorkRail } from '../features/work-rail/WorkRail';
 import { useDataMode } from '../hooks/useDataMode';
+import {
+  filterAndSortWorkItems,
+  RiskFilterOption,
+  useWorkspaceIntelligence,
+  WorkSortOption,
+} from '../hooks/useWorkspaceIntelligence';
 import { createShipSignalAdapter } from '../lib/api/bridge-adapter';
 import { MockAdapterError, MockScenarioPreset } from '../lib/api/mock-adapter';
 
@@ -60,6 +67,11 @@ export const App: React.FC = () => {
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
+  const [riskFilter, setRiskFilter] = useState<RiskFilterOption>('all');
+  const [sortBy, setSortBy] = useState<WorkSortOption>('severity');
+  const [selectedBlockerForSimulation, setSelectedBlockerForSimulation] = useState<
+    string | undefined
+  >(undefined);
 
   const [commandOpen, setCommandOpen] = useState<boolean>(false);
   const [shortcutOpen, setShortcutOpen] = useState<boolean>(false);
@@ -93,34 +105,47 @@ export const App: React.FC = () => {
     return Array.from(values);
   }, [allItems]);
 
-  const filteredItems = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return allItems.filter((item) => {
-      if (statusFilter !== 'all' && item.status !== statusFilter) return false;
-      if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
-      if (!term) return true;
-      const key = (item.key ?? item.id ?? '').toLowerCase();
-      return key.includes(term) || item.summary.toLowerCase().includes(term);
-    });
-  }, [allItems, priorityFilter, search, statusFilter]);
-
   const activeKey = useMemo(() => {
-    if (filteredItems.length === 0) return undefined;
-    const match = filteredItems.find(
-      (item) => (item.key ?? item.id ?? item.summary) === selectedKey,
-    );
+    if (allItems.length === 0) return undefined;
+    const match = allItems.find((item) => (item.key ?? item.id ?? item.summary) === selectedKey);
     if (match) return match.key ?? match.id ?? match.summary;
-    const first = filteredItems[0];
+    const first = allItems[0];
     return first.key ?? first.id ?? first.summary;
-  }, [filteredItems, selectedKey]);
+  }, [allItems, selectedKey]);
 
   const contextQuery = useQuery({
     queryKey: ['work-context', activeKey, mode, scenario, latencyMs],
     enabled: Boolean(activeKey) && !assignedQuery.isError,
+    staleTime: 60_000,
     queryFn: ({ signal }) =>
       createShipSignalAdapter({ mode, scenario, latencyMs, signal }).getWorkItemContext(activeKey!),
     retry: false,
   });
+
+  const intelligence = useWorkspaceIntelligence({
+    items: allItems,
+    activeKey,
+    activeContext: assignedQuery.isError ? undefined : contextQuery.data,
+    assignedTraces: assignedQuery.data?.traces,
+    mode,
+    scenario,
+    latencyMs,
+    assignedFailed: assignedQuery.isError,
+  });
+
+  const filteredItems = useMemo(
+    () =>
+      filterAndSortWorkItems({
+        items: allItems,
+        snapshot: intelligence.snapshot,
+        search,
+        statusFilter,
+        priorityFilter,
+        riskFilter,
+        sortBy,
+      }),
+    [allItems, intelligence.snapshot, priorityFilter, riskFilter, search, sortBy, statusFilter],
+  );
 
   const briefQuery = useQuery({
     queryKey: ['handoff-brief', activeKey, mode, scenario, latencyMs],
@@ -196,11 +221,13 @@ export const App: React.FC = () => {
     setSearch('');
     setStatusFilter('all');
     setPriorityFilter('all');
+    setRiskFilter('all');
   }, []);
 
   const handleSelectItem = useCallback((keyOrId: string) => {
     setSelectedKey(keyOrId);
     setHighlightedEvidenceId(null);
+    setSelectedBlockerForSimulation(undefined);
     setWorkDrawerOpen(false);
   }, []);
 
@@ -358,6 +385,8 @@ export const App: React.FC = () => {
             search={search}
             statusFilter={statusFilter}
             priorityFilter={priorityFilter}
+            riskFilter={riskFilter}
+            sortBy={sortBy}
             statusOptions={statusOptions}
             priorityOptions={priorityOptions}
             isLoading={assignedQuery.isLoading}
@@ -365,17 +394,31 @@ export const App: React.FC = () => {
               assignedQuery.error ? toStructuredError(assignedQuery.error).message : undefined
             }
             blockerCountsByKey={blockerCountsByKey}
+            snapshot={intelligence.snapshot}
             searchInputRef={searchInputRef}
             onSearchChange={handleSearchChange}
             onStatusChange={setStatusFilter}
             onPriorityChange={setPriorityFilter}
+            onRiskChange={setRiskFilter}
+            onSortChange={setSortBy}
             onResetFilters={handleResetFilters}
             onSelectItem={handleSelectItem}
+          />
+        }
+        overviewStrip={
+          <RiskOverviewStrip
+            snapshot={intelligence.snapshot}
+            mode={mode}
+            selectedKey={activeKey}
+            isScanning={intelligence.isScanningContexts}
           />
         }
         canvas={
           <RelationshipCanvas
             context={assignedQuery.isError ? undefined : contextQuery.data}
+            graph={intelligence.graph}
+            traversal={intelligence.activeTraversal}
+            registry={intelligence.snapshot.evidenceRegistry}
             isLoading={isWorkspaceLoading}
             error={workspaceError}
             focusRequestCounter={focusRequestCounter}
@@ -391,6 +434,13 @@ export const App: React.FC = () => {
               mode !== 'mock' ? 'Switch to Mock Data' : 'Return to Standard Mock Fixtures'
             }
             onHighlightEvidence={handleHighlightEvidence}
+            onSelectBlockerForSimulation={(blockerId) => {
+              setSelectedBlockerForSimulation(blockerId);
+              if (window.innerWidth < 1280) {
+                setEvidenceDrawerOpen(true);
+              }
+            }}
+            onSelectIssue={handleSelectItem}
           />
         }
         evidenceRail={
@@ -399,6 +449,13 @@ export const App: React.FC = () => {
             context={assignedQuery.isError ? undefined : contextQuery.data}
             brief={assignedQuery.isError ? undefined : briefQuery.data}
             recentContext={recentQuery.data?.items ?? []}
+            graph={intelligence.graph}
+            registry={intelligence.snapshot.evidenceRegistry}
+            assessment={intelligence.activeAssessment}
+            recoveryPlan={intelligence.activeRecoveryPlan}
+            referenceNowIso={intelligence.referenceNowIso}
+            selectedBlockerForSimulation={selectedBlockerForSimulation}
+            onSelectBlockerForSimulation={setSelectedBlockerForSimulation}
             isLoading={isWorkspaceLoading}
             error={workspaceError}
             highlightedEvidenceId={highlightedEvidenceId}

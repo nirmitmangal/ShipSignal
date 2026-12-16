@@ -29,7 +29,7 @@ const DATA_MODE_OPTIONS: Array<{ value: DataMode; label: string }> = [
 ];
 
 const SCENARIO_OPTIONS: Array<{ value: MockScenarioPreset; label: string; detail: string }> = [
-  { value: 'default', label: 'Payments Platform (Default)', detail: '8 synthetic Jira issues' },
+  { value: 'default', label: 'Payments Platform (Default)', detail: '12 synthetic Jira issues' },
   { value: 'empty_work', label: 'Empty Assigned Work', detail: 'Zero assigned issues state' },
   {
     value: 'permission_denied',
@@ -74,7 +74,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <div className="flex items-center gap-2">
             <span className="text-[15px] font-bold tracking-tight text-[#172B4D]">ShipSignal</span>
             <span className="hidden rounded-[4px] border border-[#DFE1E6] bg-[#F1F2F4] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase text-[#44546F] md:inline-block">
-              Dependency &amp; Evidence Map
+              Engineering Risk Command Center
             </span>
           </div>
         </div>

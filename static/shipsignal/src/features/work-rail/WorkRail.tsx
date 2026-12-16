@@ -1,7 +1,13 @@
 import React from 'react';
+import { WorkspaceRiskSnapshot } from '@shared/intelligence';
 import { AssignedWorkItem } from '@shared/schemas';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingState } from '../../components/LoadingState';
+import {
+  getAssessmentForItem,
+  RiskFilterOption,
+  WorkSortOption,
+} from '../../hooks/useWorkspaceIntelligence';
 import { WorkItemFilters } from './WorkItemFilters';
 import { WorkItemRow } from './WorkItemRow';
 import { WorkItemSearch } from './WorkItemSearch';
@@ -13,15 +19,20 @@ interface WorkRailProps {
   search: string;
   statusFilter: string;
   priorityFilter: string;
+  riskFilter: RiskFilterOption;
+  sortBy: WorkSortOption;
   statusOptions: string[];
   priorityOptions: string[];
   isLoading: boolean;
   errorMessage?: string;
   blockerCountsByKey: Record<string, number>;
+  snapshot?: WorkspaceRiskSnapshot;
   searchInputRef: React.RefObject<HTMLInputElement | null>;
   onSearchChange: (value: string) => void;
   onStatusChange: (value: string) => void;
   onPriorityChange: (value: string) => void;
+  onRiskChange: (value: RiskFilterOption) => void;
+  onSortChange: (value: WorkSortOption) => void;
   onResetFilters: () => void;
   onSelectItem: (keyOrId: string) => void;
 }
@@ -33,20 +44,28 @@ export const WorkRail: React.FC<WorkRailProps> = ({
   search,
   statusFilter,
   priorityFilter,
+  riskFilter,
+  sortBy,
   statusOptions,
   priorityOptions,
   isLoading,
   errorMessage,
   blockerCountsByKey,
+  snapshot,
   searchInputRef,
   onSearchChange,
   onStatusChange,
   onPriorityChange,
+  onRiskChange,
+  onSortChange,
   onResetFilters,
   onSelectItem,
 }) => {
   const hasActiveFilters =
-    search.trim().length > 0 || statusFilter !== 'all' || priorityFilter !== 'all';
+    search.trim().length > 0 ||
+    statusFilter !== 'all' ||
+    priorityFilter !== 'all' ||
+    riskFilter !== 'all';
 
   return (
     <div className="flex h-full flex-col bg-white">
@@ -68,10 +87,14 @@ export const WorkRail: React.FC<WorkRailProps> = ({
         <WorkItemFilters
           statusFilter={statusFilter}
           priorityFilter={priorityFilter}
+          riskFilter={riskFilter}
+          sortBy={sortBy}
           statusOptions={statusOptions}
           priorityOptions={priorityOptions}
           onStatusChange={onStatusChange}
           onPriorityChange={onPriorityChange}
+          onRiskChange={onRiskChange}
+          onSortChange={onSortChange}
           onReset={onResetFilters}
           hasActiveFilters={hasActiveFilters}
         />
@@ -89,8 +112,8 @@ export const WorkRail: React.FC<WorkRailProps> = ({
             title="No assigned work items found."
             description={
               hasActiveFilters
-                ? 'No synthetic issues match your active search or filters.'
-                : 'This simulated workspace returned zero assigned Jira items.'
+                ? 'No work items match your active search or risk filters.'
+                : 'This workspace returned zero assigned Jira items.'
             }
             actionLabel={hasActiveFilters ? 'Reset filters' : undefined}
             onAction={hasActiveFilters ? onResetFilters : undefined}
@@ -99,25 +122,20 @@ export const WorkRail: React.FC<WorkRailProps> = ({
           <div role="listbox" aria-label="Assigned Jira work items" className="space-y-2">
             {items.map((item) => {
               const keyOrId = item.key ?? item.id ?? item.summary;
-              const blockerCount = blockerCountsByKey[keyOrId];
+              const isSelected = keyOrId === selectedKey;
               return (
                 <WorkItemRow
                   key={keyOrId}
                   item={item}
-                  isSelected={selectedKey === keyOrId}
-                  blockerCount={blockerCount}
+                  isSelected={isSelected}
+                  blockerCount={blockerCountsByKey[keyOrId]}
+                  assessment={getAssessmentForItem(item, snapshot)}
                   onSelect={() => onSelectItem(keyOrId)}
                 />
               );
             })}
           </div>
         )}
-      </div>
-
-      <div className="border-t border-[#DFE1E6] bg-[#F7F8F9] px-3 py-2 text-[11px] text-[#626F86]">
-        <span className="font-mono-tech">J</span> / <span className="font-mono-tech">K</span>{' '}
-        navigate · <span className="font-mono-tech">/</span> search ·{' '}
-        <span className="font-mono-tech">?</span> help
       </div>
     </div>
   );

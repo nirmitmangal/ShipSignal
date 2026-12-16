@@ -2,6 +2,30 @@
   "mode": "mock",
   "items": [
     {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10031",
+      "key": "PAY-31",
+      "summary": "Finalize payment API error contract",
+      "status": "In Review",
+      "priority": "High",
+      "assignee": {
+        "accountId": "synthetic-jordan-lee",
+        "displayName": "Jordan Lee"
+      },
+      "updatedAt": "2026-12-12T17:55:00Z",
+      "dueDate": "2026-12-16",
+      "projectKey": "PAY",
+      "projectName": "Payments Platform",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-31",
+        "displayTitle": "Synthetic Jira Issue PAY-31",
+        "relationshipType": "ASSIGNED_WORK",
+        "capturedAt": "2026-12-12T17:55:00Z",
+        "synthetic": true
+      }
+    },
+    {
       "id": "ari:cloud:jira:synthetic-pay:issue/10042",
       "key": "PAY-42",
       "summary": "Implement checkout retry handling",
@@ -170,6 +194,77 @@
         "capturedAt": "2026-12-10T09:15:00Z",
         "synthetic": true
       }
+    },
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10088",
+      "key": "PAY-88",
+      "summary": "Cutover checkout webhook consumer v2",
+      "status": "In Progress",
+      "priority": "High",
+      "assignee": {
+        "accountId": "synthetic-riley-chen",
+        "displayName": "Riley Chen"
+      },
+      "updatedAt": "2026-12-12T16:10:00Z",
+      "dueDate": "2026-12-21",
+      "projectKey": "PAY",
+      "projectName": "Payments Platform",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-88",
+        "displayTitle": "Synthetic Jira Issue PAY-88",
+        "relationshipType": "ASSIGNED_WORK",
+        "capturedAt": "2026-12-12T16:10:00Z",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10089",
+      "key": "PAY-89",
+      "summary": "Verify retry jitter bounds under gateway 503 burst",
+      "status": "In Review",
+      "priority": "Medium",
+      "assignee": {
+        "accountId": "synthetic-riley-chen",
+        "displayName": "Riley Chen"
+      },
+      "updatedAt": "2026-12-09T14:20:00Z",
+      "dueDate": "2026-12-17",
+      "projectKey": "PAY",
+      "projectName": "Payments Platform",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-89",
+        "displayTitle": "Synthetic Jira Issue PAY-89",
+        "relationshipType": "ASSIGNED_WORK",
+        "capturedAt": "2026-12-09T14:20:00Z",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ari:cloud:jira:synthetic-pay:issue/10090",
+      "key": "PAY-90",
+      "summary": "Align token vault lease TTL with checkout gateway timeout",
+      "status": "Blocked",
+      "priority": "High",
+      "assignee": {
+        "accountId": "synthetic-riley-chen",
+        "displayName": "Riley Chen"
+      },
+      "updatedAt": "2026-12-12T12:00:00Z",
+      "projectKey": "PAY",
+      "projectName": "Payments Platform",
+      "synthetic": true,
+      "source": {
+        "sourceType": "synthetic_mock",
+        "sourceId": "PAY-90",
+        "displayTitle": "Synthetic Jira Issue PAY-90",
+        "relationshipType": "ASSIGNED_WORK",
+        "capturedAt": "2026-12-12T12:00:00Z",
+        "synthetic": true
+      }
     }
   ],
   "traces": [
@@ -177,7 +272,7 @@
       "queryName": "atlassianUserAssignedJiraWorkItems",
       "mode": "mock",
       "durationMs": 14,
-      "resultCount": 8,
+      "resultCount": 12,
       "outcome": "success"
     }
   ]

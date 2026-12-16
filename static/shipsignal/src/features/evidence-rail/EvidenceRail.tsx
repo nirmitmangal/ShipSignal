@@ -1,6 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import * as Tabs from '@radix-ui/react-tabs';
 import { motion } from 'motion/react';
 import { ShieldAlert } from 'lucide-react';
+import {
+  DependencyGraph,
+  EvidenceRegistry,
+  ItemRiskAssessment,
+  RecoveryPlan,
+} from '@shared/intelligence';
 import {
   DataMode,
   EvidenceReference,
@@ -15,12 +22,24 @@ import { SourceModeBadge } from '../../components/SourceModeBadge';
 import { AssessmentPanel } from './AssessmentPanel';
 import { EvidenceList } from './EvidenceList';
 import { NextActionPanel } from './NextActionPanel';
+import { RecoveryPlanTab } from './RecoveryPlanTab';
+import { RiskSignalsPanel } from './RiskSignalsPanel';
+import { ScenarioSimulatorTab } from './ScenarioSimulatorTab';
+
+export type InspectorTab = 'evidence' | 'scenario' | 'recovery';
 
 interface EvidenceRailProps {
   mode: DataMode;
   context?: WorkItemContext;
   brief?: HandoffBrief;
   recentContext: RecentWorkContext[];
+  graph: DependencyGraph;
+  registry: EvidenceRegistry;
+  assessment?: ItemRiskAssessment;
+  recoveryPlan?: RecoveryPlan;
+  referenceNowIso: string;
+  selectedBlockerForSimulation?: string;
+  onSelectBlockerForSimulation: (keyOrId: string) => void;
   isLoading: boolean;
   error?: { code: string; message: string; retryable?: boolean };
   highlightedEvidenceId?: string | null;
@@ -63,12 +82,21 @@ export const EvidenceRail: React.FC<EvidenceRailProps> = ({
   context,
   brief,
   recentContext,
+  graph,
+  registry,
+  assessment,
+  recoveryPlan,
+  referenceNowIso,
+  selectedBlockerForSimulation,
+  onSelectBlockerForSimulation,
   isLoading,
   error,
   highlightedEvidenceId,
   onHighlightEvidence,
   onRetry,
 }) => {
+  const [activeTab, setActiveTab] = useState<InspectorTab>('evidence');
+
   const blockerCount = useMemo(
     () => context?.relationships.filter((r) => r.kind === 'BLOCKED_BY').length ?? 0,
     [context],
@@ -77,20 +105,56 @@ export const EvidenceRail: React.FC<EvidenceRailProps> = ({
   const linkedRecords = useMemo(() => (context ? collectLinkedRecords(context) : []), [context]);
 
   const handleCitationSelect = (sourceId: string) => {
+    setActiveTab('evidence');
     onHighlightEvidence(sourceId);
-    const el = document.querySelector(`[data-evidence-id="${CSS.escape(sourceId)}"]`);
-    if (el instanceof HTMLElement) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+    window.setTimeout(() => {
+      const el = document.querySelector(`[data-evidence-id="${CSS.escape(sourceId)}"]`);
+      if (el instanceof HTMLElement) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }, 40);
   };
 
   return (
-    <div className="flex h-full flex-col bg-white">
-      <div className="ss-rail-header flex items-center justify-between gap-2">
-        <h2 className="text-[11px] font-bold tracking-[0.06em] uppercase text-[#44546F]">
-          EVIDENCE &amp; NEXT ACTION
-        </h2>
-        <SourceModeBadge mode={mode} synthetic={mode !== 'live'} />
+    <Tabs.Root
+      value={activeTab}
+      onValueChange={(val) => setActiveTab(val as InspectorTab)}
+      className="flex h-full flex-col bg-white"
+    >
+      <div className="ss-rail-header space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[11px] font-bold tracking-[0.06em] uppercase text-[#44546F]">
+            RISK INSPECTOR
+          </h2>
+          <SourceModeBadge mode={mode} synthetic={mode !== 'live'} />
+        </div>
+
+        <Tabs.List
+          aria-label="Risk inspector tabs"
+          className="grid grid-cols-3 gap-1 rounded-[6px] border border-[#DFE1E6] bg-[#F7F8F9] p-0.5"
+        >
+          <Tabs.Trigger
+            value="evidence"
+            data-testid="tab-evidence"
+            className="rounded-[4px] px-1.5 py-1 text-[11px] font-semibold text-[#44546F] transition-colors data-[state=active]:bg-white data-[state=active]:text-[#0055CC] data-[state=active]:shadow-xs"
+          >
+            Risk &amp; Evidence
+          </Tabs.Trigger>
+          <Tabs.Trigger
+            value="scenario"
+            data-testid="tab-scenario"
+            className="rounded-[4px] px-1.5 py-1 text-[11px] font-semibold text-[#44546F] transition-colors data-[state=active]:bg-white data-[state=active]:text-[#0055CC] data-[state=active]:shadow-xs"
+          >
+            Simulator
+          </Tabs.Trigger>
+          <Tabs.Trigger
+            value="recovery"
+            data-testid="tab-recovery"
+            className="rounded-[4px] px-1.5 py-1 text-[11px] font-semibold text-[#44546F] transition-colors data-[state=active]:bg-white data-[state=active]:text-[#0055CC] data-[state=active]:shadow-xs"
+          >
+            Recovery ({recoveryPlan?.actions.length ?? 0})
+          </Tabs.Trigger>
+        </Tabs.List>
       </div>
 
       <div className="ss-scroll min-h-0 flex-1 overflow-y-auto p-3.5">
@@ -106,37 +170,74 @@ export const EvidenceRail: React.FC<EvidenceRailProps> = ({
         ) : !context || !brief ? (
           <EmptyState
             title="Not enough linked context to make an evidence-backed recommendation."
-            description="Select an assigned work item on the left to inspect its dependency evidence and deterministic handoff recommendation."
+            description="Select an assigned work item on the left to inspect its risk signals, blast radius, simulation, and recovery plan."
           />
         ) : (
-          <motion.div
-            key={brief.selectedIssue.key ?? brief.selectedIssue.id ?? 'brief'}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="space-y-4"
-          >
-            <AssessmentPanel
-              brief={brief}
-              blockerCount={blockerCount}
-              artifactCount={context.artifacts.length}
-            />
+          <>
+            <Tabs.Content value="evidence" className="focus:outline-none">
+              <motion.div
+                key={brief.selectedIssue.key ?? brief.selectedIssue.id ?? 'brief'}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+                className="space-y-4"
+              >
+                {assessment && (
+                  <RiskSignalsPanel
+                    assessment={assessment}
+                    registry={registry}
+                    onSelectCitation={handleCitationSelect}
+                  />
+                )}
 
-            <NextActionPanel
-              recommendation={brief.recommendedNextAction}
-              hasUncertainty={brief.uncertainty.hasUncertainty}
-              missingContext={brief.uncertainty.missingContext}
-              onSelectCitation={handleCitationSelect}
-            />
+                <AssessmentPanel
+                  brief={brief}
+                  blockerCount={blockerCount}
+                  artifactCount={context.artifacts.length}
+                />
 
-            <EvidenceList
-              findings={brief.factualFindings}
-              linkedRecords={linkedRecords}
-              recentContext={recentContext}
-              highlightedEvidenceId={highlightedEvidenceId}
-              onSelectCitation={handleCitationSelect}
-            />
-          </motion.div>
+                <NextActionPanel
+                  recommendation={brief.recommendedNextAction}
+                  hasUncertainty={brief.uncertainty.hasUncertainty}
+                  missingContext={brief.uncertainty.missingContext}
+                  onSelectCitation={handleCitationSelect}
+                />
+
+                <EvidenceList
+                  findings={brief.factualFindings}
+                  linkedRecords={linkedRecords}
+                  recentContext={recentContext}
+                  highlightedEvidenceId={highlightedEvidenceId}
+                  onSelectCitation={handleCitationSelect}
+                />
+              </motion.div>
+            </Tabs.Content>
+
+            <Tabs.Content value="scenario" className="focus:outline-none">
+              <ScenarioSimulatorTab
+                graph={graph}
+                registry={registry}
+                traces={context.traces}
+                referenceNowIso={referenceNowIso}
+                selectedBlockerKeyOrId={
+                  selectedBlockerForSimulation ??
+                  context.workItem.key ??
+                  context.workItem.id ??
+                  undefined
+                }
+                onSelectBlocker={onSelectBlockerForSimulation}
+                onSelectCitation={handleCitationSelect}
+              />
+            </Tabs.Content>
+
+            <Tabs.Content value="recovery" className="focus:outline-none">
+              <RecoveryPlanTab
+                plan={recoveryPlan}
+                registry={registry}
+                onSelectCitation={handleCitationSelect}
+              />
+            </Tabs.Content>
+          </>
         )}
       </div>
 
@@ -169,6 +270,6 @@ export const EvidenceRail: React.FC<EvidenceRailProps> = ({
           </span>
         </div>
       </div>
-    </div>
+    </Tabs.Root>
   );
 };
