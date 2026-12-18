@@ -45,28 +45,6 @@ export const TEAMWORK_GRAPH_QUERIES = {
       }
     `,
   },
-  jiraWorkItem: {
-    name: 'jiraWorkItem',
-    requiredScopes: ['read:graph:issue:jira'],
-    description: 'Direct JiraWorkItem object lookup by ARI.',
-    graphql: `
-      query shipsignal_work_item($id: ID!) {
-        jiraWorkItem(id: $id) {
-          id
-          key
-          summary
-          status {
-            name
-          }
-          assignee {
-            name
-          }
-          createdAt
-          webUrl
-        }
-      }
-    `,
-  },
   jiraWorkItemHierarchy: {
     name: 'jiraWorkItemHierarchy',
     requiredScopes: ['read:graph:issue:jira'],
@@ -253,7 +231,6 @@ export const TEAMWORK_GRAPH_QUERIES = {
               }
               ... on ExternalCommit {
                 id
-                title
                 url
                 containerId
               }

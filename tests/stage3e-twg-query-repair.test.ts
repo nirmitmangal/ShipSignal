@@ -31,7 +31,8 @@ test('Every Teamwork Graph operation name follows [company]_[operation] naming f
   const opNameRegex = /^query\s+([a-z0-9_]+)\s*\(/;
   const validFormatRegex = /^[a-z]{3,}_[a-z0-9_]{4,}$/;
   const entries = Object.entries(TEAMWORK_GRAPH_QUERIES);
-  assert.equal(entries.length, 7);
+  assert.equal(entries.length, 6);
+  assert.equal('jiraWorkItem' in TEAMWORK_GRAPH_QUERIES, false);
 
   for (const [key, def] of entries) {
     const match = def.graphql.trim().match(opNameRegex);

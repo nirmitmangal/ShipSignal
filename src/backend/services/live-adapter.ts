@@ -767,8 +767,7 @@ export class LiveAdapter implements ShipSignalAdapter {
     const effectiveAri =
       workItemAri ?? `ari:cloud:jira:${cloudId ?? 'cloud-site'}:issue/${jiraIssue!.id}`;
 
-    const [twgItem, twgHierarchy, twgDownstreamHierarchy, artifactsPaged] = await Promise.all([
-      this.twg.execute(TEAMWORK_GRAPH_QUERIES.jiraWorkItem.graphql, { id: effectiveAri }),
+    const [twgHierarchy, twgDownstreamHierarchy, artifactsPaged] = await Promise.all([
       this.twg.execute(TEAMWORK_GRAPH_QUERIES.jiraWorkItemHierarchy.graphql, {
         id: effectiveAri,
         first: this.pageSize,
@@ -799,9 +798,7 @@ export class LiveAdapter implements ShipSignalAdapter {
       }),
     ]);
 
-    const twgNode = twgItem.data?.jiraWorkItem as TwgJiraWorkItemNode | undefined;
-
-    if (!jiraIssue && !twgNode?.id) {
+    if (!jiraIssue) {
       return WorkItemContextSchema.parse({
         workItem: {
           id: effectiveAri,
@@ -811,7 +808,7 @@ export class LiveAdapter implements ShipSignalAdapter {
           priority: null,
           assignee: null,
           source: {
-            sourceType: 'teamwork_graph',
+            sourceType: 'jira_read_api',
             sourceId: cleanKey,
             displayTitle: `Unreadable Target ${cleanKey}`,
           },
@@ -821,17 +818,12 @@ export class LiveAdapter implements ShipSignalAdapter {
         artifacts: [],
         traces: [
           {
-            queryName: 'jiraWorkItem',
+            queryName: 'jiraGetIssue',
             mode: 'live',
-            durationMs: twgItem.durationMs,
+            durationMs: 0,
             resultCount: 0,
-            outcome:
-              twgItem.errorCode === 'PERMISSION_DENIED'
-                ? 'permission_denied'
-                : twgItem.ok
-                  ? 'empty'
-                  : 'temporary_failure',
-            errorCode: twgItem.errorCode,
+            outcome: jiraResult.errorCode === 'PERMISSION_DENIED' ? 'permission_denied' : 'empty',
+            errorCode: jiraResult.errorCode ?? 'NOT_FOUND',
           },
           {
             queryName: 'jiraWorkItemHierarchy',
@@ -867,12 +859,13 @@ export class LiveAdapter implements ShipSignalAdapter {
           },
         ],
         uncertaintyNotes: [
-          'Both Jira Read API and Teamwork Graph returned unreadable or empty results for this ARI.',
+          jiraResult.errorMessage ??
+            'Jira Read API returned unreadable or empty results for this work item.',
         ],
       });
     }
 
-    const resolvedKey = jiraIssue?.key ?? twgNode?.key ?? (isAri ? cleanKey : cleanKey);
+    const resolvedKey = jiraIssue.key;
     const parentConn = twgHierarchy.data?.parents as
       HierarchyConnectionShape<TwgJiraWorkItemNode> | undefined;
     const blockedConn = twgHierarchy.data?.blockedBy as
@@ -954,23 +947,19 @@ export class LiveAdapter implements ShipSignalAdapter {
       {
         id: effectiveAri,
         key: resolvedKey,
-        summary: jiraIssue?.fields.summary ?? twgNode?.summary ?? resolvedKey,
-        status: jiraIssue?.fields.status?.name
-          ? { name: jiraIssue.fields.status.name }
-          : twgNode?.status,
-        priority: jiraIssue?.fields.priority?.name ?? twgNode?.priority,
-        assignee: jiraIssue?.fields.assignee ?? twgNode?.assignee,
-        updatedAt: jiraIssue?.fields.updated ?? twgNode?.createdAt,
-        dueDate: jiraIssue?.fields.duedate ?? twgNode?.dueDate ?? null,
-        projectKey: jiraIssue?.fields.project?.key ?? twgNode?.projectKey ?? null,
-        projectName: jiraIssue?.fields.project?.name ?? twgNode?.projectName ?? null,
-        webUrl:
-          twgNode?.webUrl ??
-          (this.ctx.siteUrl ? `${this.ctx.siteUrl}/browse/${resolvedKey}` : undefined),
+        summary: jiraIssue.fields.summary ?? resolvedKey,
+        status: jiraIssue.fields.status?.name ? { name: jiraIssue.fields.status.name } : undefined,
+        priority: jiraIssue.fields.priority?.name,
+        assignee: jiraIssue.fields.assignee,
+        updatedAt: jiraIssue.fields.updated,
+        dueDate: jiraIssue.fields.duedate ?? null,
+        projectKey: jiraIssue.fields.project?.key ?? null,
+        projectName: jiraIssue.fields.project?.name ?? null,
+        webUrl: this.ctx.siteUrl ? `${this.ctx.siteUrl}/browse/${resolvedKey}` : undefined,
       },
       {
-        sourceType: twgNode?.id ? 'teamwork_graph' : 'jira_read_api',
-        displayPrefix: twgNode?.id ? 'Teamwork Graph' : 'Jira Read API',
+        sourceType: 'jira_read_api',
+        displayPrefix: 'Jira Read API',
         relationshipType: 'ASSIGNED_WORK',
       },
     )!;
@@ -1205,18 +1194,11 @@ export class LiveAdapter implements ShipSignalAdapter {
 
     const traces: GraphQueryTrace[] = [
       {
-        queryName: 'jiraWorkItem',
+        queryName: 'jiraGetIssue',
         mode: 'live',
-        durationMs: twgItem.durationMs,
-        resultCount: twgNode?.id ? 1 : 0,
-        outcome: twgItem.ok
-          ? twgNode?.id
-            ? 'success'
-            : 'empty'
-          : twgItem.errorCode === 'PERMISSION_DENIED'
-            ? 'permission_denied'
-            : 'temporary_failure',
-        errorCode: twgItem.errorCode,
+        durationMs: 0,
+        resultCount: 1,
+        outcome: 'success',
       },
       {
         queryName: 'jiraWorkItemHierarchy',
