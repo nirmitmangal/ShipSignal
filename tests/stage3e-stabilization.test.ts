@@ -52,7 +52,7 @@ const KAN4_JIRA_TRANSPORT: JiraReadTransport = {
   },
 };
 
-test('ExternalDeployment fragment omits unsupported title and normalizes without fabrication', () => {
+test('ExternalDeployment fragment omits unsupported title and status and normalizes without fabrication', () => {
   const devQuery = TEAMWORK_GRAPH_QUERIES.jiraWorkItemDevelopmentArtifacts.graphql;
   const deploymentBlock = devQuery.match(/\.\.\.\s*on\s+ExternalDeployment\s*\{([^}]*)\}/);
   assert.ok(deploymentBlock, 'ExternalDeployment inline fragment must exist');
@@ -61,9 +61,13 @@ test('ExternalDeployment fragment omits unsupported title and normalizes without
     false,
     'ExternalDeployment must not select unsupported title field',
   );
+  assert.equal(
+    /\bstatus\b/.test(deploymentBlock[1]),
+    false,
+    'ExternalDeployment must not select unsupported status field',
+  );
   assert.match(deploymentBlock[1], /\bid\b/);
   assert.match(deploymentBlock[1], /\burl\b/);
-  assert.match(deploymentBlock[1], /\bstatus\b/);
   assert.match(deploymentBlock[1], /\bcontainerId\b/);
 
   const artifacts = normalizeDevelopmentArtifacts(
@@ -72,7 +76,6 @@ test('ExternalDeployment fragment omits unsupported title and normalizes without
         __typename: 'ExternalDeployment',
         id: 'ari:cloud:graph::deployment/prod-42',
         url: 'https://deploy.example.com/42',
-        status: 'SUCCESS',
       },
     ],
     { sourceType: 'teamwork_graph' },
@@ -81,7 +84,7 @@ test('ExternalDeployment fragment omits unsupported title and normalizes without
   assert.equal(artifacts.length, 1);
   assert.equal(artifacts[0].type, 'deployment');
   assert.equal(artifacts[0].title, 'ari:cloud:graph::deployment/prod-42');
-  assert.equal(artifacts[0].state, 'SUCCESS');
+  assert.equal(artifacts[0].state, undefined);
   assert.equal(artifacts[0].source.sourceType, 'teamwork_graph');
 });
 

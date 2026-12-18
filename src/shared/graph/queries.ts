@@ -243,7 +243,6 @@ export const TEAMWORK_GRAPH_QUERIES = {
               ... on ExternalDeployment {
                 id
                 url
-                status
                 containerId
               }
               ... on ExternalRepository {
