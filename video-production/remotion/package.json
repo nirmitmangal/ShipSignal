@@ -1,0 +1,33 @@
+{
+  "name": "shipsignal-video-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render:master180": "remotion render src/index.ts ShipSignalCodegeist180s ../renders/ShipSignal_Codegeist_2026_Master.mp4 --codec=h264 --pixel-format=yuv420p --crf=17 --fps=30",
+    "render:test": "remotion render src/index.ts ShipSignalTest15s ../renders/tests/test_15s.mp4 --codec=h264 --pixel-format=yuv420p --fps=30",
+    "render:preview20": "remotion render src/index.ts ShipSignalPreview20s ../renders/previews/preview_20s.mp4 --codec=h264 --pixel-format=yuv420p --fps=30",
+    "render:creative20": "remotion render src/index.ts ShipSignalCreativePreview20s ../renders/previews/creative_preview_20s.mp4 --codec=h264 --pixel-format=yuv420p --fps=30",
+    "render:master2026": "remotion render src/index.ts ShipSignalMaster89s ../renders/final/ShipSignal_Codegeist_2026_Master.mp4 --codec=h264 --pixel-format=yuv420p --fps=30",
+    "render:preview": "remotion render src/index.ts ShipSignalMaster ../renders/previews/preview_master.mp4 --codec=h264 --pixel-format=yuv420p --fps=30",
+    "render:final": "remotion render src/index.ts ShipSignalMaster ../renders/final/ShipSignal_Codegeist_2026_Demo_Final.mp4 --codec=h264 --pixel-format=yuv420p --fps=30"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.0.0",
+    "@remotion/captions": "4.0.550",
+    "@remotion/cli": "^4.0.0",
+    "@remotion/three": "4.0.550",
+    "@remotion/transitions": "4.0.550",
+    "@types/three": "0.187.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0",
+    "three": "0.187.0",
+    "use-sync-external-store": "1.5.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "title": "ShipSignal — Engineering Risk Command Center for Jira",
+  "tagline": "Know what will break before your release does.",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "durationSec": 155,
+  "durationInFrames": 4650,
+  "voice": "en-US-AndrewNeural",
+  "scenes": [
+    {
+      "id": "scene_01_hidden_blocker",
+      "index": 1,
+      "title": "The Hidden Blocker",
+      "startSec": 0.0,
+      "durationSec": 10.0,
+      "startFrame": 0,
+      "durationFrames": 300,
+      "narrationStem": "stem_01_hidden_blocker",
+      "narrationOffsetSec": 1.0,
+      "narrationDurationSec": 7.032
+    },
+    {
+      "id": "scene_02_meet_shipsignal",
+      "index": 2,
+      "title": "Meet ShipSignal",
+      "startSec": 10.0,
+      "durationSec": 15.0,
+      "startFrame": 300,
+      "durationFrames": 450,
+      "narrationStem": "stem_02_meet_shipsignal",
+      "narrationOffsetSec": 1.0,
+      "narrationDurationSec": 11.496
+    },
+    {
+      "id": "scene_03_detect_trace",
+      "index": 3,
+      "title": "Detect and Trace",
+      "startSec": 25.0,
+      "durationSec": 25.0,
+      "startFrame": 750,
+      "durationFrames": 750,
+      "narrationStem": "stem_03_detect_trace",
+      "narrationOffsetSec": 1.2,
+      "narrationDurationSec": 13.944
+    },
+    {
+      "id": "scene_04_risk_evidence",
+      "index": 4,
+      "title": "Risk and Evidence",
+      "startSec": 50.0,
+      "durationSec": 22.0,
+      "startFrame": 1500,
+      "durationFrames": 660,
+      "narrationStem": "stem_04_risk_evidence",
+      "narrationOffsetSec": 1.0,
+      "narrationDurationSec": 14.568
+    },
+    {
+      "id": "scene_05_recovery",
+      "index": 5,
+      "title": "Recovery, Not Just Alerts",
+      "startSec": 72.0,
+      "durationSec": 26.0,
+      "startFrame": 2160,
+      "durationFrames": 780,
+      "narrationStem": "stem_05_recovery",
+      "narrationOffsetSec": 1.0,
+      "narrationDurationSec": 16.584
+    },
+    {
+      "id": "scene_06_simulation",
+      "index": 6,
+      "title": "The Five-Day Exposure Simulation",
+      "startSec": 98.0,
+      "durationSec": 26.0,
+      "startFrame": 2940,
+      "durationFrames": 780,
+      "narrationStem": "stem_06_simulation",
+      "narrationOffsetSec": 1.0,
+      "narrationDurationSec": 17.304
+    },
+    {
+      "id": "scene_07_provenance",
+      "index": 7,
+      "title": "Provenance and Trust",
+      "startSec": 124.0,
+      "durationSec": 19.0,
+      "startFrame": 3720,
+      "durationFrames": 570,
+      "narrationStem": "stem_07_provenance",
+      "narrationOffsetSec": 1.0,
+      "narrationDurationSec": 12.984
+    },
+    {
+      "id": "scene_08_brand_outro",
+      "index": 8,
+      "title": "Brand Resolution",
+      "startSec": 143.0,
+      "durationSec": 12.0,
+      "startFrame": 4290,
+      "durationFrames": 360,
+      "narrationStem": "stem_08_brand_outro",
+      "narrationOffsetSec": 1.2,
+      "narrationDurationSec": 5.856
+    }
+  ]
+}

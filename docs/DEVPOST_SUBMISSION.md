@@ -37,7 +37,7 @@ ShipSignal turns assigned Jira work into a deterministic, evidence-backed map of
 - **Platform:** Atlassian Forge (`nodejs24.x` backend + `jira:globalPage` Custom UI).
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, `@xyflow/react`, Radix UI (`dialog`, `popover`, `tabs`, `tooltip`), TanStack Query, Motion, Lucide, cmdk, and sonner.
 - **Backend & Intelligence:** Shared Zod schemas (`src/shared/schemas/`), curated Teamwork Graph queries + read-only Jira REST fallback (`src/backend/services/live-adapter.ts`), and pure deterministic intelligence engines (`src/shared/intelligence/`).
-- **Data & Verification:** Three runtime-switchable modes (`Mock`, `Replay`, `Live`) with zero external databases, zero external AI keys, and zero Jira write permissions. Verified locally with `52/52` automated tests (`tsx --test`) and Chromium browser checks (`1440x900`, `1920x1080`, `1280x800`).
+- **Data & Verification:** Three runtime-switchable modes (`Mock`, `Replay`, `Live`) with zero external databases, zero external AI keys, and zero Jira write permissions. Verified locally with automated tests (`tsx --test`), TypeScript, ESLint, Vite build, Forge manifest validation, and a `180s` (`1920x1080`, `30fps`) Replay-mode product film (`KAN-5 -> KAN-4 -> KAN-6`).
 
 ## Atlassian Integration
 - **Forge `jira:globalPage` & `@forge/bridge`:** Native Jira workspace integration with `asUser()` execution.
@@ -54,4 +54,4 @@ ShipSignal turns assigned Jira work into a deterministic, evidence-backed map of
 - Complete deterministic `Mock`, `Replay`, and `Live` adapter parity backed by `52` passing automated tests.
 
 ## What's Next
-- Deploy and verify the Stage 3A–3D/3C release inside the Jira development tenant, confirm live Teamwork Graph & Rovo behavior, and add a repository open-source `LICENSE`.
+- Deploy the final release candidate to `production` (pending release approval), verify live Rovo Agent/MCP execution in a Rovo-enabled Jira Cloud tenant, and expand Teamwork Graph development-artifact coverage as preview fields stabilize.

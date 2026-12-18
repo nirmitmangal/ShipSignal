@@ -10,6 +10,8 @@ export default tseslint.config(
       'static/shipsignal/dist/**',
       'dist/**',
       '.forge/**',
+      'video-production/**',
+      '.agents/**',
     ],
   },
   js.configs.recommended,

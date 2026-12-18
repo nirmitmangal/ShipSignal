@@ -36,3 +36,23 @@ Thumbs.db
 logs/
 *.log
 npm-debug.log*
+
+# Release-excluded video deliverables, generated media & Remotion build/deps
+ShipSignal_Codegeist_2026_Master.mp4
+video-production/remotion/node_modules/
+video-production/remotion/build/
+video-production/remotion/public/
+video-production/ai/
+video-production/assets/
+video-production/audio/
+video-production/recordings/
+video-production/renders/
+video-production/reports/
+video-production/final_contact_sheet.jpg
+video-production/AGENTS.md
+video-production/_backup_AGENTS.md
+
+# Local editor/agent skill installs
+.agents/
+GEMINI.md
+skills-lock.json
