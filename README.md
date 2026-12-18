@@ -37,7 +37,7 @@ npm install
 # Validate synthetic/recorded Stage 0 fixtures
 npm run validate:fixtures
 
-# Run formatting, tests (48 tests), typecheck, lint, and production Vite build
+# Run formatting, tests (52 tests), typecheck, lint, and production Vite build
 npm run format:check
 npm run test
 npm run typecheck
@@ -69,7 +69,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/EVALUATION.md](docs/EVAL
 
 ## Known Limitations
 
-- **Current Deployed Tenant State vs. Source:** The existing `shipsignaldev.atlassian.net` installation (`ca2a2019-007f-4fff-a65b-8156207bf941`) currently runs development version `2.3.0` (`5193147`); the latest Teamwork Graph schema-compatibility fixes on `main` await deployment approval. Rovo Agent/MCP execution on the free tenant remains unverified live.
+- **Current Deployed Tenant State vs. Source:** The existing `shipsignaldev.atlassian.net` installation (`ca2a2019-007f-4fff-a65b-8156207bf941`) currently runs development version `2.4.0` (`7d64330`); the latest Teamwork Graph stabilization fixes (`ExternalDeployment.title` removal and `RecentWorkContext` deduplication) on `main` await deployment approval. Rovo Agent/MCP execution on the free tenant remains unverified live.
 - **Teamwork Graph & External MCP:** Teamwork Graph is a Preview API whose fields/scopes vary by tenant; external MCP clients require site-administrator enablement.
 - **Simulation Scope:** Scenario simulation models dependency exposure only and never fabricates release dates (`projectedReleaseDate: null`).
 - **License:** No open-source `LICENSE` file has been added to the repository root yet.

@@ -591,26 +591,49 @@ export function normalizeRecentWork(
     : 'atlassianUserRecentlyViewed';
 
   const edges = connection?.edges ?? [];
-  const items: RecentWorkContext[] = edges
-    .map((e) => e.node)
-    .filter((n): n is NonNullable<typeof n> => Boolean(n?.id))
-    .map((node) => ({
-      objectId: node.id!,
-      title: node.summary ?? node.title ?? node.key ?? node.id!,
-      objectType: node.__typename ?? 'WorkItem',
-      activityAt: node.activityAt ?? node.createdAt ?? undefined,
+  const dedupedByKey = new Map<string, RecentWorkContext>();
+
+  for (const edge of edges) {
+    const node = edge.node;
+    if (!node?.id) continue;
+
+    const objectId = node.id;
+    const objectType = node.__typename ?? 'WorkItem';
+    const activityAt = node.activityAt ?? node.createdAt ?? undefined;
+    const dedupeKey = `${objectId}::${objectType}::${sourceType}`;
+    const existing = dedupedByKey.get(dedupeKey);
+
+    if (existing) {
+      if (
+        activityAt &&
+        (!existing.activityAt || Date.parse(activityAt) > Date.parse(existing.activityAt))
+      ) {
+        existing.activityAt = activityAt;
+        existing.evidence.capturedAt = activityAt;
+      }
+      continue;
+    }
+
+    dedupedByKey.set(dedupeKey, {
+      objectId,
+      title: node.summary ?? node.title ?? node.key ?? objectId,
+      objectType,
+      activityAt,
       note: 'Recent user activity only — not an issue-linked causal relationship unless a Graph edge proves it.',
       synthetic: bundle.synthetic,
       evidence: {
         sourceType,
-        sourceId: node.key ?? node.id!,
-        displayTitle: `${queryLabel} · ${node.key ?? node.id!}`,
+        sourceId: node.key ?? objectId,
+        displayTitle: `${queryLabel} · ${node.key ?? objectId}`,
         sourceUrl: safeExternalUrl(node.webUrl),
         relationshipType: 'UNLINKED_RECENT_CONTEXT',
-        capturedAt: node.activityAt ?? node.createdAt ?? undefined,
+        capturedAt: activityAt,
         synthetic: bundle.synthetic,
       },
-    }));
+    });
+  }
+
+  const items = Array.from(dedupedByKey.values());
 
   return RecentWorkContextResponseSchema.parse({
     mode,

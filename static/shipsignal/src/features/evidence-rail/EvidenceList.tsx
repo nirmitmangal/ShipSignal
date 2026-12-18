@@ -119,7 +119,7 @@ export const EvidenceList: React.FC<EvidenceListProps> = ({
         <div className="space-y-1.5">
           {recentContext.map((item) => (
             <EvidenceItem
-              key={item.objectId}
+              key={`${item.objectId}::${item.objectType}::${item.evidence.sourceType}`}
               evidence={item.evidence}
               categoryLabel={item.objectType}
               isHighlighted={highlightedEvidenceId === item.evidence.sourceId}
