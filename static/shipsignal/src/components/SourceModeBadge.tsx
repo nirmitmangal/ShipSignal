@@ -5,6 +5,8 @@ import { DataMode } from '@shared/schemas';
 interface SourceModeBadgeProps {
   mode: DataMode;
   synthetic?: boolean;
+  liveFallbackUsed?: boolean;
+  liveMixed?: boolean;
 }
 
 const BADGE_STYLES: Record<
@@ -36,11 +38,20 @@ const BADGE_STYLES: Record<
   },
 };
 
-export const SourceModeBadge: React.FC<SourceModeBadgeProps> = ({ mode, synthetic = true }) => {
+export const SourceModeBadge: React.FC<SourceModeBadgeProps> = ({
+  mode,
+  synthetic = true,
+  liveFallbackUsed = false,
+  liveMixed = false,
+}) => {
   const style = BADGE_STYLES[mode];
   const label =
     mode === 'live'
-      ? 'Live Data'
+      ? liveMixed
+        ? 'Live (TWG + Jira REST)'
+        : liveFallbackUsed
+          ? 'Live (Jira REST Fallback)'
+          : 'Live Data'
       : mode === 'replay'
         ? 'Replayed Data'
         : synthetic

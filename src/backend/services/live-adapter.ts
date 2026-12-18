@@ -115,14 +115,47 @@ export interface JiraReadTransport {
   getIssue(issueKeyOrId: string): Promise<JiraReadResult<JiraIssueRest>>;
 }
 
+export interface TwgGraphQLError {
+  message?: string;
+  path?: Array<string | number>;
+  extensions?: {
+    classification?: string;
+    code?: string;
+  };
+}
+
 interface TwgJsonPayload {
   data?: Record<string, unknown> | null;
-  errors?: Array<{ message?: string; extensions?: { classification?: string } }>;
+  errors?: TwgGraphQLError[];
+}
+
+const AUTH_CLASSIFICATIONS = new Set([
+  'Unauthorized',
+  'PermissionDenied',
+  'AccessDenied',
+  'UNAUTHORIZED',
+  'FORBIDDEN',
+  'PERMISSION_DENIED',
+]);
+
+function sanitizeDiagnosticText(raw: string | undefined, maxLen = 140): string {
+  if (!raw) return '';
+  const cleaned = raw
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
+    .replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi, '[REDACTED_EMAIL]')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned.length > maxLen ? `${cleaned.slice(0, maxLen)}…` : cleaned;
+}
+
+function extractOperationName(query: string): string {
+  const match = query.match(/\bquery\s+([A-Za-z0-9_]+)/);
+  return match?.[1] ?? 'anonymous';
 }
 
 export function classifyTwgResponseError(
   status: number,
-  errors?: TwgJsonPayload['errors'],
+  errors?: TwgGraphQLError[],
 ): { errorCode: ErrorCode; retryable: boolean; message: string } {
   if (status === 401 || status === 403) {
     return {
@@ -139,11 +172,31 @@ export function classifyTwgResponseError(
     };
   }
   if (errors && errors.length > 0) {
-    const firstMsg = errors[0]?.message ?? 'GraphQL query error';
-    const classification = errors[0]?.extensions?.classification ?? '';
+    const first = errors[0];
+    const firstMsg = first?.message ?? 'GraphQL query error';
+    const classification = first?.extensions?.classification ?? '';
+    const extCode = first?.extensions?.code ?? '';
+
+    if (AUTH_CLASSIFICATIONS.has(classification) || AUTH_CLASSIFICATIONS.has(extCode)) {
+      return {
+        errorCode: 'PERMISSION_DENIED',
+        retryable: false,
+        message: 'Teamwork Graph rejected access for this query or scope.',
+      };
+    }
+
+    if (/RATE_LIMITED|TooManyRequests/i.test(classification) || /RATE_LIMITED/i.test(extCode)) {
+      return {
+        errorCode: 'RATE_LIMITED',
+        retryable: true,
+        message: 'Teamwork Graph rate limit exceeded. Retry shortly.',
+      };
+    }
+
     const isValidation =
       /validation|unknown argument|cannot query field|syntax error/i.test(firstMsg) ||
-      /ValidationError/i.test(classification);
+      /ValidationError/i.test(classification) ||
+      /GRAPHQL_VALIDATION_FAILED/i.test(extCode);
     if (isValidation) {
       return {
         errorCode: 'GRAPHQL_VALIDATION_ERROR',
@@ -168,12 +221,18 @@ export function createForgeTwgTransport(): TwgTransport {
   return {
     async execute(query, variables) {
       const started = Date.now();
+      const operation = extractOperationName(query);
       try {
         const res = await api.asUser().requestTeamworkGraph(query, variables);
         const durationMs = Date.now() - started;
 
         if (!res.ok) {
           const classified = classifyTwgResponseError(res.status);
+          console.warn('[ShipSignal][TWG]', {
+            operation,
+            status: res.status,
+            errorCode: classified.errorCode,
+          });
           return {
             ok: false,
             data: null,
@@ -188,6 +247,16 @@ export function createForgeTwgTransport(): TwgTransport {
         const body = (await res.json()) as TwgJsonPayload;
         if (body.errors && body.errors.length > 0 && !body.data) {
           const classified = classifyTwgResponseError(res.status, body.errors);
+          const first = body.errors[0];
+          console.warn('[ShipSignal][TWG]', {
+            operation,
+            status: res.status,
+            errorCode: classified.errorCode,
+            classification: first?.extensions?.classification ?? null,
+            extCode: first?.extensions?.code ?? null,
+            path: first?.path ?? null,
+            message: sanitizeDiagnosticText(first?.message),
+          });
           return {
             ok: false,
             data: null,
@@ -439,30 +508,31 @@ export class LiveAdapter implements ShipSignalAdapter {
       );
     }
 
-    if (
-      paginated.errorCode === 'RATE_LIMITED' ||
-      paginated.errorCode === 'GRAPHQL_VALIDATION_ERROR' ||
-      paginated.errorCode === 'TEMPORARY_GRAPH_FAILURE'
-    ) {
+    if (paginated.errorCode === 'RATE_LIMITED') {
       return AssignedWorkItemsResponseSchema.parse({
         mode: 'live',
         items: [],
         traces,
         error: {
           code: paginated.errorCode,
-          message: paginated.errorMessage ?? 'Live Teamwork Graph assigned-work lookup failed.',
+          message: paginated.errorMessage ?? 'Teamwork Graph rate limit exceeded. Retry shortly.',
           retryable: paginated.retryable,
           requestId,
         },
       });
     }
 
-    // Read-only Jira JQL fallback only when Teamwork Graph returned empty or lacked Graph preview access
+    // Bounded read-only Jira JQL fallback when Teamwork Graph returned empty or failed
+    // (covers TEMPORARY_GRAPH_FAILURE, GRAPHQL_VALIDATION_ERROR, and PERMISSION_DENIED)
     const jqlStarted = Date.now();
     const jqlRes = await this.jira.searchAssignedIssues(
       'assignee = currentUser() ORDER BY updated DESC',
       this.pageSize,
     );
+
+    const twgFailureReason = paginated.errorCode
+      ? `Teamwork Graph assigned-work query failed (${paginated.errorCode}); displaying read-only Jira REST fallback results with incomplete Graph coverage.`
+      : undefined;
 
     if (!jqlRes.ok || !jqlRes.data) {
       const code = jqlRes.errorCode ?? paginated.errorCode ?? 'PERMISSION_DENIED';
@@ -474,17 +544,18 @@ export class LiveAdapter implements ShipSignalAdapter {
         outcome: code === 'PERMISSION_DENIED' ? 'permission_denied' : 'temporary_failure',
         errorCode: code,
       });
+      const combinedMessage = [paginated.errorMessage, jqlRes.errorMessage]
+        .filter(Boolean)
+        .join(' ');
       return AssignedWorkItemsResponseSchema.parse({
         mode: 'live',
         items: [],
         traces,
+        uncertaintyNotes: twgFailureReason ? [twgFailureReason] : undefined,
         error: {
           code,
-          message:
-            jqlRes.errorMessage ??
-            paginated.errorMessage ??
-            'Unable to read assigned Jira work items.',
-          retryable: code !== 'PERMISSION_DENIED',
+          message: combinedMessage || 'Unable to read assigned Jira work items.',
+          retryable: Boolean(jqlRes.errorCode !== 'PERMISSION_DENIED' && paginated.retryable),
           requestId,
         },
       });
@@ -531,6 +602,7 @@ export class LiveAdapter implements ShipSignalAdapter {
       mode: 'live',
       items,
       traces,
+      uncertaintyNotes: twgFailureReason ? [twgFailureReason] : undefined,
     });
   }
 

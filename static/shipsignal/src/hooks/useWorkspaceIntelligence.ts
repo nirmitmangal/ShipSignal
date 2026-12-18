@@ -168,6 +168,7 @@ export function useWorkspaceIntelligence(params: {
   activeKey?: string;
   activeContext?: WorkItemContext;
   assignedTraces?: GraphQueryTrace[];
+  assignedUncertaintyNotes?: string[];
   mode: DataMode;
   scenario: MockScenarioPreset;
   latencyMs: number;
@@ -179,6 +180,7 @@ export function useWorkspaceIntelligence(params: {
     activeKey,
     activeContext,
     assignedTraces = [],
+    assignedUncertaintyNotes = [],
     mode,
     scenario,
     latencyMs,
@@ -247,6 +249,13 @@ export function useWorkspaceIntelligence(params: {
       },
     });
 
+    if (assignedUncertaintyNotes.length > 0) {
+      for (const note of assignedUncertaintyNotes) {
+        if (!snapshot.incompleteReasons.includes(note)) {
+          snapshot.incompleteReasons.push(note);
+        }
+      }
+    }
     if (failedContextKeys.length > 0) {
       snapshot.incompleteReasons.push(
         `Context loading failed for ${failedContextKeys.length} issue(s): ${failedContextKeys.join(', ')}.`,
@@ -308,6 +317,7 @@ export function useWorkspaceIntelligence(params: {
     activeContext,
     activeKey,
     assignedTraces,
+    assignedUncertaintyNotes,
     failedContextKeys,
     isScanningContexts,
     items,

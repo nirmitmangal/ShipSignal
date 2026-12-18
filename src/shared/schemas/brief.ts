@@ -50,6 +50,7 @@ export const AssignedWorkItemsResponseSchema = z.object({
   mode: DataModeSchema,
   items: z.array(AssignedWorkItemSchema),
   traces: z.array(GraphQueryTraceSchema),
+  uncertaintyNotes: z.array(z.string()).optional(),
   error: ApiErrorSchema.optional(),
 });
 export type AssignedWorkItemsResponse = z.infer<typeof AssignedWorkItemsResponseSchema>;

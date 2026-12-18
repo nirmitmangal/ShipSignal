@@ -115,6 +115,11 @@ export const EvidenceRail: React.FC<EvidenceRailProps> = ({
     }, 40);
   };
 
+  const hasTwgOrigin = Boolean(assessment?.provenance.origins.includes('teamwork_graph'));
+  const hasJiraRestOrigin = Boolean(assessment?.provenance.origins.includes('jira_read_api'));
+  const liveMixed = mode === 'live' && hasTwgOrigin && hasJiraRestOrigin;
+  const liveFallbackUsed = mode === 'live' && hasJiraRestOrigin && !hasTwgOrigin;
+
   return (
     <Tabs.Root
       value={activeTab}
@@ -126,7 +131,12 @@ export const EvidenceRail: React.FC<EvidenceRailProps> = ({
           <h2 className="text-[11px] font-bold tracking-[0.06em] uppercase text-[#44546F]">
             RISK INSPECTOR
           </h2>
-          <SourceModeBadge mode={mode} synthetic={mode !== 'live'} />
+          <SourceModeBadge
+            mode={mode}
+            synthetic={mode !== 'live'}
+            liveFallbackUsed={liveFallbackUsed}
+            liveMixed={liveMixed}
+          />
         </div>
 
         <Tabs.List
@@ -255,9 +265,20 @@ export const EvidenceRail: React.FC<EvidenceRailProps> = ({
           />
           <span>
             {mode === 'live' ? (
-              <>
-                Source: <strong>LIVE DATA</strong> (Atlassian Forge Teamwork Graph &amp; Jira).
-              </>
+              liveMixed ? (
+                <>
+                  Source: <strong>MIXED LIVE</strong> (Teamwork Graph + Jira REST fallback).
+                </>
+              ) : liveFallbackUsed ? (
+                <>
+                  Source: <strong>LIVE JIRA REST FALLBACK</strong> (Incomplete Teamwork Graph
+                  coverage).
+                </>
+              ) : (
+                <>
+                  Source: <strong>LIVE DATA</strong> (Atlassian Forge Teamwork Graph &amp; Jira).
+                </>
+              )
             ) : mode === 'replay' ? (
               <>
                 Source: <strong>REPLAYED DATA</strong> (Sanitized Teamwork Graph capture).

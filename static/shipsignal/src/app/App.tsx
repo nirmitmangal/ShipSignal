@@ -127,6 +127,7 @@ export const App: React.FC = () => {
     activeKey,
     activeContext: assignedQuery.isError ? undefined : contextQuery.data,
     assignedTraces: assignedQuery.data?.traces,
+    assignedUncertaintyNotes: assignedQuery.data?.uncertaintyNotes,
     mode,
     scenario,
     latencyMs,
@@ -255,10 +256,12 @@ export const App: React.FC = () => {
 
   const handleRetry = useCallback(() => {
     void assignedQuery.refetch();
-    void contextQuery.refetch();
-    void briefQuery.refetch();
+    if (activeKey) {
+      void contextQuery.refetch();
+      void briefQuery.refetch();
+    }
     void recentQuery.refetch();
-  }, [assignedQuery, briefQuery, contextQuery, recentQuery]);
+  }, [activeKey, assignedQuery, briefQuery, contextQuery, recentQuery]);
 
   const handleHighlightEvidence = useCallback((sourceId: string) => {
     setHighlightedEvidenceId(sourceId);

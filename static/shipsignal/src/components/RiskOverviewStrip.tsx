@@ -26,11 +26,19 @@ export const RiskOverviewStrip: React.FC<RiskOverviewStripProps> = ({
     (a) => a.coverageStatus === 'unscanned' || a.overallSeverity === 'unknown',
   ).length;
 
+  const hasTwg = snapshot.provenance.origins.includes('teamwork_graph');
+  const hasJiraRest = snapshot.provenance.origins.includes('jira_read_api');
   const provenanceLabel =
     mode === 'live'
-      ? snapshot.provenance.mixed
-        ? 'Live + Mixed'
-        : 'Live Graph'
+      ? hasTwg && hasJiraRest
+        ? 'Mixed Live (TWG + Jira REST)'
+        : hasJiraRest && !hasTwg
+          ? 'Live (Jira REST Fallback)'
+          : snapshot.provenance.mixed
+            ? 'Live + Mixed'
+            : snapshot.incompleteReasons.length > 0
+              ? 'Live · Incomplete Graph'
+              : 'Live Graph'
       : mode === 'replay'
         ? 'Replay (Synthetic)'
         : 'Synthetic';
