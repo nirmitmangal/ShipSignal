@@ -91,7 +91,7 @@ test('TEAMWORK_GRAPH_QUERIES defines downstream BLOCKS/CHILD query separately fr
 test('LiveAdapter preserves exact relationship directionality, extracts dueDate/project, and keeps provenance', async () => {
   const twgTransport: TwgTransport = {
     async execute(query, variables) {
-      if (query.includes('ShipSignalWorkItem(')) {
+      if (query.includes('shipsignal_work_item(')) {
         return {
           ok: true,
           status: 200,
@@ -108,7 +108,7 @@ test('LiveAdapter preserves exact relationship directionality, extracts dueDate/
           },
         };
       }
-      if (query.includes('ShipSignalWorkItemHierarchy(')) {
+      if (query.includes('shipsignal_work_item_hierarchy(')) {
         return {
           ok: true,
           status: 200,
@@ -146,7 +146,7 @@ test('LiveAdapter preserves exact relationship directionality, extracts dueDate/
           },
         };
       }
-      if (query.includes('ShipSignalWorkItemDownstreamHierarchy(')) {
+      if (query.includes('shipsignal_work_item_downstream(')) {
         return {
           ok: true,
           status: 200,
@@ -334,7 +334,7 @@ test('LiveAdapter preserves exact relationship directionality, extracts dueDate/
 test('LiveAdapter falls back to Jira outward blocks and subtasks when downstream TWG query is unavailable', async () => {
   const twgTransport: TwgTransport = {
     async execute(query) {
-      if (query.includes('ShipSignalWorkItemDownstreamHierarchy')) {
+      if (query.includes('shipsignal_work_item_downstream')) {
         return {
           ok: false,
           status: 400,

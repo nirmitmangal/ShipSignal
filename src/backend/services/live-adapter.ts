@@ -631,7 +631,6 @@ export class LiveAdapter implements ShipSignalAdapter {
       fetchPage: async (cursor, first) => {
         const res = await this.twg.execute(TEAMWORK_GRAPH_QUERIES.atlassianUserWorkQuery.graphql, {
           userId: userAri,
-          window: 'P14D',
           first,
           after: cursor,
         });

@@ -17,7 +17,7 @@ export const TEAMWORK_GRAPH_QUERIES = {
     requiredScopes: ['read:graph:user:atlassian', 'read:graph:issue:jira'],
     description: 'Fetch Jira work items assigned to an Atlassian user ARI with cursor pagination.',
     graphql: `
-      query ShipSignalAssignedWork($userId: ID!, $first: Int!, $after: String) {
+      query shipsignal_assigned_work($userId: ID!, $first: Int!, $after: String) {
         atlassianUserAssignedJiraWorkItems(userId: $userId, first: $first, after: $after) {
           pageInfo {
             hasNextPage
@@ -50,7 +50,7 @@ export const TEAMWORK_GRAPH_QUERIES = {
     requiredScopes: ['read:graph:issue:jira'],
     description: 'Direct JiraWorkItem object lookup by ARI.',
     graphql: `
-      query ShipSignalWorkItem($id: ID!) {
+      query shipsignal_work_item($id: ID!) {
         jiraWorkItem(id: $id) {
           id
           key
@@ -73,7 +73,7 @@ export const TEAMWORK_GRAPH_QUERIES = {
     description:
       'Traverse documented PARENT and BLOCKED_BY hierarchy relationships relative to a JiraWorkItem ARI.',
     graphql: `
-      query ShipSignalWorkItemHierarchy($id: ID!, $first: Int!) {
+      query shipsignal_work_item_hierarchy($id: ID!, $first: Int!) {
         parents: jiraWorkItemHierarchy(id: $id, kinds: [PARENT], first: $first) {
           pageInfo {
             hasNextPage
@@ -131,7 +131,7 @@ export const TEAMWORK_GRAPH_QUERIES = {
     description:
       'Traverse documented BLOCKS and CHILD hierarchy relationships relative to a JiraWorkItem ARI.',
     graphql: `
-      query ShipSignalWorkItemDownstreamHierarchy($id: ID!, $first: Int!) {
+      query shipsignal_work_item_downstream($id: ID!, $first: Int!) {
         blocks: jiraWorkItemHierarchy(id: $id, kinds: [BLOCKS], first: $first) {
           pageInfo {
             hasNextPage
@@ -189,7 +189,7 @@ export const TEAMWORK_GRAPH_QUERIES = {
     description:
       'Fetch subsequent cursor pages for a single JiraWorkItemHierarchyKind (PARENT, BLOCKED_BY, BLOCKS, or CHILD).',
     graphql: `
-      query ShipSignalWorkItemHierarchyPage(
+      query shipsignal_work_item_hierarchy_page(
         $id: ID!
         $kinds: [JiraWorkItemHierarchyKind!]!
         $first: Int!
@@ -235,7 +235,7 @@ export const TEAMWORK_GRAPH_QUERIES = {
     description:
       'Fetch linked ExternalPullRequest, ExternalCommit, ExternalBranch, ExternalDeployment, and ExternalRepository nodes for a JiraWorkItem ARI.',
     graphql: `
-      query ShipSignalDevelopmentArtifacts($id: ID!, $first: Int!, $after: String) {
+      query shipsignal_dev_artifacts($id: ID!, $first: Int!, $after: String) {
         jiraWorkItemDevelopmentArtifacts(id: $id, first: $first, after: $after) {
           pageInfo {
             hasNextPage
@@ -291,8 +291,8 @@ export const TEAMWORK_GRAPH_QUERIES = {
     description:
       'Fetch supplementary recent user activity (non-relational context only unless proved by an explicit Graph edge).',
     graphql: `
-      query ShipSignalRecentUserWork($userId: ID!, $window: String!, $first: Int!, $after: String) {
-        atlassianUserWorkQuery(userId: $userId, window: $window, first: $first, after: $after) {
+      query shipsignal_recent_work($userId: ID!, $first: Int!, $after: String) {
+        atlassianUserWorkQuery(userId: $userId, first: $first, after: $after) {
           pageInfo {
             hasNextPage
             endCursor

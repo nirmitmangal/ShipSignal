@@ -55,7 +55,7 @@ test('curated GraphQL query catalog uses verified curated fields and pagination 
   );
   assert.match(
     TEAMWORK_GRAPH_QUERIES.atlassianUserWorkQuery.graphql,
-    /atlassianUserWorkQuery\(userId:\s*\$userId,\s*window:\s*\$window,\s*first:\s*\$first,\s*after:\s*\$after\)/,
+    /atlassianUserWorkQuery\(userId:\s*\$userId,\s*first:\s*\$first,\s*after:\s*\$after\)/,
   );
 });
 
@@ -227,7 +227,7 @@ test('LiveAdapter normalizes Teamwork Graph hierarchy directionality, artifacts,
 
   const twgTransport: TwgTransport = {
     async execute(query, variables) {
-      if (query.includes('ShipSignalAssignedWork')) {
+      if (query.includes('shipsignal_assigned_work')) {
         if (!variables.after) {
           return {
             ok: true,
@@ -279,7 +279,7 @@ test('LiveAdapter normalizes Teamwork Graph hierarchy directionality, artifacts,
         };
       }
 
-      if (query.includes('ShipSignalWorkItem(')) {
+      if (query.includes('shipsignal_work_item(')) {
         return {
           ok: true,
           status: 200,
@@ -297,7 +297,7 @@ test('LiveAdapter normalizes Teamwork Graph hierarchy directionality, artifacts,
         };
       }
 
-      if (query.includes('ShipSignalWorkItemHierarchy')) {
+      if (query.includes('shipsignal_work_item_hierarchy')) {
         return {
           ok: true,
           status: 200,
@@ -336,7 +336,7 @@ test('LiveAdapter normalizes Teamwork Graph hierarchy directionality, artifacts,
         };
       }
 
-      if (query.includes('ShipSignalDevelopmentArtifacts')) {
+      if (query.includes('shipsignal_dev_artifacts')) {
         return {
           ok: true,
           status: 200,
@@ -361,7 +361,7 @@ test('LiveAdapter normalizes Teamwork Graph hierarchy directionality, artifacts,
         };
       }
 
-      if (query.includes('ShipSignalRecentUserWork')) {
+      if (query.includes('shipsignal_recent_work')) {
         return {
           ok: true,
           status: 200,
@@ -546,7 +546,7 @@ test('LiveAdapter surfaces permission denial, rate limits, GraphQL validation, p
     {
       twgTransport: {
         async execute(query) {
-          if (query.includes('ShipSignalDevelopmentArtifacts')) {
+          if (query.includes('shipsignal_dev_artifacts')) {
             return {
               ok: false,
               status: 403,
@@ -557,7 +557,7 @@ test('LiveAdapter surfaces permission denial, rate limits, GraphQL validation, p
               durationMs: 3,
             };
           }
-          if (query.includes('ShipSignalWorkItemHierarchy')) {
+          if (query.includes('shipsignal_work_item_hierarchy')) {
             return {
               ok: true,
               status: 200,
