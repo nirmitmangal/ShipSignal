@@ -37,11 +37,11 @@ ShipSignal turns assigned Jira work into a deterministic, evidence-backed map of
 - **Platform:** Atlassian Forge (`nodejs24.x` backend + `jira:globalPage` Custom UI).
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, `@xyflow/react`, Radix UI (`dialog`, `popover`, `tabs`, `tooltip`), TanStack Query, Motion, Lucide, cmdk, and sonner.
 - **Backend & Intelligence:** Shared Zod schemas (`src/shared/schemas/`), curated Teamwork Graph queries + read-only Jira REST fallback (`src/backend/services/live-adapter.ts`), and pure deterministic intelligence engines (`src/shared/intelligence/`).
-- **Data & Verification:** Three runtime-switchable modes (`Mock`, `Replay`, `Live`) with zero external databases, zero external AI keys, and zero Jira write permissions. Verified locally with `30/30` automated tests (`tsx --test`) and Chromium browser checks (`1440x900`, `1920x1080`, `1280x800`).
+- **Data & Verification:** Three runtime-switchable modes (`Mock`, `Replay`, `Live`) with zero external databases, zero external AI keys, and zero Jira write permissions. Verified locally with `48/48` automated tests (`tsx --test`) and Chromium browser checks (`1440x900`, `1920x1080`, `1280x800`).
 
 ## Atlassian Integration
 - **Forge `jira:globalPage` & `@forge/bridge`:** Native Jira workspace integration with `asUser()` execution.
-- **Teamwork Graph Curated Queries:** Uses `atlassianUserAssignedJiraWorkItems`, `jiraWorkItem`, `jiraWorkItemHierarchy`, `jiraWorkItemDownstreamHierarchy`, `jiraWorkItemDevelopmentArtifacts`, and `atlassianUserWorkQuery` (with read-only Jira REST fallback when Graph preview fields are unavailable).
+- **Teamwork Graph Curated Queries:** Uses `atlassianUserAssignedJiraWorkItems`, `jiraWorkItemHierarchy`, `jiraWorkItemDownstreamHierarchy`, `jiraWorkItemDevelopmentArtifacts`, and `atlassianUserWorkQuery` (with read-only Jira REST fallback when Graph preview fields are unavailable).
 - **Rovo & MCP:** `shipsignal-agent` (`rovo:agent`), `shipsignal-handoff` (`rovo:skill`), 8 `GET` `action` modules, and `shipsignal-mcp` (`rovo:mcp`).
 
 ## Challenges We Ran Into
@@ -51,7 +51,7 @@ ShipSignal turns assigned Jira work into a deterministic, evidence-backed map of
 
 ## Accomplishments That We're Proud Of
 - Zero-hallucination evidence architecture: every signal, graph edge, simulation result, and recovery action traces back to a composite `sourceType::sourceId` `EvidenceReference`.
-- Complete deterministic `Mock`, `Replay`, and `Live` adapter parity backed by `30` passing automated tests.
+- Complete deterministic `Mock`, `Replay`, and `Live` adapter parity backed by `48` passing automated tests.
 
 ## What's Next
 - Deploy and verify the Stage 3A–3D/3C release inside the Jira development tenant, confirm live Teamwork Graph & Rovo behavior, and add a repository open-source `LICENSE`.
