@@ -69,7 +69,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/EVALUATION.md](docs/EVAL
 
 ## Known Limitations
 
-- **Current Deployed Tenant State:** The `shipsignaldev.atlassian.net` installation (`ca2a2019-007f-4fff-a65b-8156207bf941`) runs Forge `development` Major Version `2` (latest deployment `2026-12-18T12:08:07Z`), and `production` has not been updated since `2026-12-14`. Live Rovo Agent/MCP execution on the free tenant remains unverified live.
+- **Current Deployed Tenant State:** Live Rovo Agent/MCP execution on the free `shipsignaldev.atlassian.net` development tenant remains unverified live.
 - **Teamwork Graph & External MCP:** Teamwork Graph is a Preview API whose fields/scopes vary by tenant; external MCP clients require site-administrator enablement.
 - **Simulation Scope:** Scenario simulation models dependency exposure only and never fabricates release dates (`projectedReleaseDate: null`).
-- **Demo Media:** The final 180-second Codegeist product film (`ShipSignal_Codegeist_2026_Master.mp4`) demonstrates the verified Replay workflow (`KAN-5 -> KAN-4 -> KAN-6`, explicitly labeled `Replayed Data` / `REPLAYED`) and is excluded from Git tracking.
+- **Demo Media:** The final 180-second Codegeist product film (`ShipSignal_Codegeist_2026_Master_V3_4K.mp4`, `3840x2160`, `60fps`) demonstrates the verified Replay workflow (`KAN-5 -> KAN-4 -> KAN-6`, explicitly labeled `Replayed Data` / `REPLAYED`) and is excluded from Git tracking.
