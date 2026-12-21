@@ -4,7 +4,7 @@
 - **Tagline:** Know what will break before your release does — an evidence-backed Engineering Risk Command Center for Jira.
 - **Category:** Apps for Software Teams
 - **Bonus Targets:** Best Apps with Teamwork Graph Integration · Best Agents (Rovo / Assignable Agent) · Best App with Atlassian MCP
-- **Demo Video:** 180-second product film (`ShipSignal_Codegeist_2026_Master_V3_4K.mp4`, `3840x2160` UHD, `60fps`, `180.011s`, demonstrating the verified Replay `KAN-5 -> KAN-4 -> KAN-6` workflow)
+- **Demo Video:** 180-second product film (`ShipSignal_Codegeist_2026_Master_V3_4K.mp4`, `3840x2160` UHD, `60fps`, `180.011s`, demonstrating the verified Replay `KAN-5 -> KAN-4 -> KAN-6` workflow) — [https://www.youtube.com/watch?v=FNC6LDQqDrg](https://www.youtube.com/watch?v=FNC6LDQqDrg)
 
 ---
 
